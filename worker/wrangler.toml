@@ -7,8 +7,8 @@ STRIPE_PAYMENT_LINK_URL = "https://buy.stripe.com/your_payment_link_here"
 
 [[kv_namespaces]]
 binding = "ENTITLEMENTS"
-id = "your_entitlements_kv_id"
+id = "ea3da96ade6e4d25bb72a24adc4213c2"
 
 [[kv_namespaces]]
 binding = "EVENTS"
-id = "your_events_kv_id"
+id = "dd5824dbba3f4120937883b3fe5ce86b"
