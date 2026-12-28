@@ -1,0 +1,14 @@
+name = "markmysite-scanner"
+main = "worker.js"
+compatibility_date = "2026-04-01"
+
+[vars]
+STRIPE_PAYMENT_LINK_URL = "https://buy.stripe.com/your_payment_link_here"
+
+[[kv_namespaces]]
+binding = "ENTITLEMENTS"
+id = "your_entitlements_kv_id"
+
+[[kv_namespaces]]
+binding = "EVENTS"
+id = "your_events_kv_id"
