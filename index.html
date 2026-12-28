@@ -3,1045 +3,1681 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>MarkMySite — Security & B2AI Audit</title>
-  <script src="[https://cdn.tailwindcss.com](https://cdn.tailwindcss.com)"></script>
+  <title>MarkMySite — Domain Security, DNS & AI Visibility Audit</title>
   <style>
-    @import url('[https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap](https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap)');
+    :root {
+      --bg: #FAF9F6;
+      --surface: #FFFFFF;
+      --surface-subtle: #F4F3EF;
+      --ink: #141413;
+      --muted: #57534E;
+      --subtle: #78716C;
+      --border: #E2E0D8;
+      --border-strong: #141413;
+      --pass-bg: #F0FDF4;
+      --pass-ink: #166534;
+      --pass-border: #BBF7D0;
+      --warn-bg: #FFFBEB;
+      --warn-ink: #92400E;
+      --warn-border: #FDE68A;
+      --fail-bg: #FEF2F2;
+      --fail-ink: #991B1B;
+      --fail-border: #FECACA;
+      --info-bg: #F3F4F6;
+      --info-ink: #374151;
+      --info-border: #D1D5DB;
+      --sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
     body {
-      font-family: 'Inter', system-ui, -apple-system, sans-serif;
-      background: linear-gradient(180deg, #F8FAFC 0%, #EFF6FF 45%, #FFFFFF 100%);
-      color: #0F172A;
+      margin: 0;
+      background: var(--bg);
+      color: var(--ink);
+      font-family: var(--sans);
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
     }
-    .gauge-ring {
-      transition: stroke-dashoffset 0.7s cubic-bezier(0.22, 1, 0.36, 1);
+
+    .container {
+      max-width: 1040px;
+      margin: 0 auto;
+      padding: 0 20px;
     }
-    .prompt-blur {
-      filter: blur(5px);
+
+    /* Header & Status Strip */
+    .topbar {
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .topbar-inner {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 14px 0;
+    }
+
+    .brand {
+      display: flex;
+      align-items: baseline;
+      gap: 10px;
+    }
+
+    .brand-name {
+      font-weight: 700;
+      font-size: 18px;
+      letter-spacing: -0.02em;
+    }
+
+    .brand-sub {
+      font-family: var(--mono);
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    .topbar-actions {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+
+    button {
+      font-family: var(--sans);
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      border-radius: 4px;
+      transition: background 0.15s ease, border-color 0.15s ease;
+    }
+
+    .btn-primary {
+      background: var(--ink);
+      color: #FFFFFF;
+      border: 1px solid var(--ink);
+      padding: 8px 14px;
+    }
+
+    .btn-primary:hover {
+      background: #2C2C2A;
+    }
+
+    .btn-primary:disabled {
+      opacity: 0.55;
+      cursor: default;
+    }
+
+    .btn-secondary {
+      background: var(--surface);
+      color: var(--ink);
+      border: 1px solid var(--border);
+      padding: 8px 12px;
+    }
+
+    .btn-secondary:hover {
+      background: var(--surface-subtle);
+      border-color: #C7C4B8;
+    }
+
+    .btn-link {
+      background: transparent;
+      border: none;
+      color: var(--ink);
+      text-decoration: underline;
+      padding: 4px 6px;
+      font-size: 12px;
+    }
+
+    .drawer {
+      display: none;
+      border-top: 1px solid var(--border);
+      background: var(--surface-subtle);
+      padding: 12px 0;
+    }
+
+    .drawer.open {
+      display: block;
+    }
+
+    .drawer-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .drawer-row label {
+      font-size: 12px;
+      font-weight: 600;
+    }
+
+    .input-text {
+      font-family: var(--mono);
+      font-size: 13px;
+      padding: 8px 10px;
+      border: 1px solid var(--border);
+      border-radius: 4px;
+      background: var(--surface);
+      color: var(--ink);
+    }
+
+    .input-text:focus {
+      outline: 2px solid var(--ink);
+      outline-offset: -1px;
+    }
+
+    .status-strip {
+      border-bottom: 1px solid var(--border);
+      background: var(--surface-subtle);
+      font-size: 12px;
+      color: var(--muted);
+      padding: 7px 0;
+    }
+
+    .status-strip-inner {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    /* Main Sections */
+    main {
+      padding: 32px 0 56px;
+    }
+
+    section {
+      margin-bottom: 28px;
+    }
+
+    .panel {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 24px;
+    }
+
+    .eyebrow {
+      font-family: var(--mono);
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--muted);
+      margin: 0 0 8px;
+    }
+
+    h1 {
+      font-size: 28px;
+      line-height: 1.2;
+      letter-spacing: -0.025em;
+      margin: 0 0 10px;
+    }
+
+    h2 {
+      font-size: 18px;
+      letter-spacing: -0.015em;
+      margin: 0;
+    }
+
+    h3 {
+      font-size: 14px;
+      margin: 0;
+    }
+
+    .lead {
+      font-size: 15px;
+      color: var(--muted);
+      max-width: 760px;
+      margin: 0;
+    }
+
+    code {
+      font-family: var(--mono);
+      font-size: 12px;
+      background: var(--surface-subtle);
+      padding: 2px 5px;
+      border-radius: 3px;
+      border: 1px solid var(--border);
+    }
+
+    /* Scan Controls */
+    .scan-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 20px;
+    }
+
+    .scan-input {
+      flex: 1 1 280px;
+      font-family: var(--mono);
+      font-size: 15px;
+      padding: 11px 14px;
+      border: 1px solid #BDB9AC;
+      border-radius: 4px;
+      background: var(--surface);
+      color: var(--ink);
+    }
+
+    .scan-input:focus {
+      outline: 2px solid var(--ink);
+      outline-offset: -1px;
+    }
+
+    .scan-bar .btn-primary,
+    .scan-bar .btn-secondary {
+      padding: 11px 18px;
+      font-size: 14px;
+    }
+
+    .preset-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-top: 12px;
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    .preset-group {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .preset-btn {
+      font-family: var(--mono);
+      font-size: 11px;
+      font-weight: 500;
+      padding: 4px 8px;
+      background: var(--surface-subtle);
+      border: 1px solid var(--border);
+      color: var(--ink);
+    }
+
+    .preset-btn:hover {
+      border-color: var(--ink);
+    }
+
+    .notice {
+      display: none;
+      margin-top: 14px;
+      padding: 10px 12px;
+      border-radius: 4px;
+      font-size: 12px;
+      border: 1px solid var(--info-border);
+      background: var(--info-bg);
+      color: var(--info-ink);
+    }
+
+    .notice.visible {
+      display: block;
+    }
+
+    .notice.error {
+      background: var(--fail-bg);
+      border-color: var(--fail-border);
+      color: var(--fail-ink);
+    }
+
+    .notice.success {
+      background: var(--pass-bg);
+      border-color: var(--pass-border);
+      color: var(--pass-ink);
+    }
+
+    /* Score & Stack Grid */
+    .summary-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(290px, 1fr));
+      gap: 16px;
+    }
+
+    .score-header {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .score-number {
+      font-family: var(--mono);
+      font-size: 34px;
+      font-weight: 700;
+      letter-spacing: -0.03em;
+      margin: 10px 0 8px;
+    }
+
+    .score-max {
+      font-size: 14px;
+      font-weight: 400;
+      color: var(--subtle);
+    }
+
+    .meter {
+      width: 100%;
+      height: 6px;
+      background: var(--surface-subtle);
+      border-radius: 2px;
+      overflow: hidden;
+      margin-bottom: 10px;
+    }
+
+    .meter-fill {
+      height: 100%;
+      width: 0%;
+      background: var(--ink);
+      transition: width 0.35s ease;
+    }
+
+    .score-desc {
+      font-size: 12px;
+      color: var(--muted);
+      margin: 0;
+    }
+
+    .kv-list {
+      margin: 10px 0 0;
+      padding: 0;
+      list-style: none;
+      font-size: 12px;
+    }
+
+    .kv-list li {
+      display: flex;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 5px 0;
+      border-bottom: 1px solid var(--surface-subtle);
+    }
+
+    .kv-key {
+      color: var(--muted);
+    }
+
+    .kv-val {
+      font-family: var(--mono);
+      font-weight: 600;
+      text-align: right;
+    }
+
+    .dkim-row {
+      display: flex;
+      gap: 6px;
+      margin-top: 10px;
+    }
+
+    .dkim-row input {
+      flex: 1;
+      font-size: 12px;
+      padding: 6px 8px;
+    }
+
+    /* Tags */
+    .tag {
+      font-family: var(--mono);
+      font-size: 11px;
+      font-weight: 600;
+      padding: 2px 7px;
+      border-radius: 3px;
+      border: 1px solid var(--info-border);
+      background: var(--info-bg);
+      color: var(--info-ink);
+      white-space: nowrap;
+    }
+
+    .tag.pass {
+      background: var(--pass-bg);
+      color: var(--pass-ink);
+      border-color: var(--pass-border);
+    }
+
+    .tag.warning {
+      background: var(--warn-bg);
+      color: var(--warn-ink);
+      border-color: var(--warn-border);
+    }
+
+    .tag.fail {
+      background: var(--fail-bg);
+      color: var(--fail-ink);
+      border-color: var(--fail-border);
+    }
+
+    /* Checks Ledger */
+    .section-head {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+
+    .section-sub {
+      font-size: 13px;
+      color: var(--muted);
+      margin: 3px 0 0;
+    }
+
+    .filter-group {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .filter-tab {
+      font-size: 12px;
+      padding: 6px 10px;
+      background: var(--surface-subtle);
+      border: 1px solid var(--border);
+      color: var(--muted);
+    }
+
+    .filter-tab.active {
+      background: var(--ink);
+      border-color: var(--ink);
+      color: #FFFFFF;
+    }
+
+    .ledger {
+      border-top: 1px solid var(--border);
+    }
+
+    .ledger-row {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 16px;
+      padding: 11px 4px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .ledger-left {
+      display: flex;
+      align-items: baseline;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .pillar-code {
+      font-family: var(--mono);
+      font-size: 11px;
+      color: var(--subtle);
+      min-width: 64px;
+    }
+
+    .check-title {
+      font-size: 13px;
+      font-weight: 600;
+    }
+
+    .check-detail {
+      font-size: 12px;
+      color: var(--muted);
+      margin-left: 4px;
+    }
+
+    /* Prompts */
+    .prompt-box {
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      background: var(--surface);
+      padding: 18px;
+      margin-bottom: 14px;
+    }
+
+    .prompt-box.featured {
+      border-color: var(--ink);
+    }
+
+    .prompt-top {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 10px;
+    }
+
+    .prompt-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+      gap: 14px;
+    }
+
+    pre.prompt-pre {
+      margin: 0;
+      padding: 12px;
+      background: var(--surface-subtle);
+      border: 1px solid var(--border);
+      border-radius: 4px;
+      font-family: var(--mono);
+      font-size: 12px;
+      line-height: 1.55;
+      color: var(--ink);
+      white-space: pre-wrap;
+      word-break: break-word;
+      max-height: 230px;
+      overflow-y: auto;
+    }
+
+    pre.prompt-pre.locked {
+      filter: blur(4px);
       user-select: none;
       pointer-events: none;
     }
+
+    .prompt-foot {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-top: 12px;
+    }
+
+    /* Playbook Section (From Google Doc) */
+    .playbook-steps {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      gap: 16px;
+      margin-top: 16px;
+      margin-bottom: 20px;
+    }
+
+    .step-card {
+      padding: 14px;
+      border: 1px solid var(--border);
+      border-radius: 4px;
+      background: var(--bg);
+    }
+
+    .step-num {
+      font-family: var(--mono);
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--muted);
+      text-transform: uppercase;
+    }
+
+    .step-card h3 {
+      margin: 4px 0 6px;
+      font-size: 14px;
+    }
+
+    .step-card p {
+      margin: 0;
+      font-size: 12.5px;
+      color: var(--muted);
+    }
+
+    .dns-table-wrap {
+      overflow-x: auto;
+      border: 1px solid var(--border);
+      border-radius: 4px;
+    }
+
+    table.dns-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 12.5px;
+      text-align: left;
+      background: var(--surface);
+    }
+
+    .dns-table th,
+    .dns-table td {
+      padding: 10px 12px;
+      border-bottom: 1px solid var(--border);
+      vertical-align: top;
+    }
+
+    .dns-table th {
+      background: var(--surface-subtle);
+      font-weight: 600;
+      font-size: 12px;
+    }
+
+    .dns-table tr:last-child td {
+      border-bottom: none;
+    }
+
+    /* Footer & Badge */
+    .badge-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+    }
+
+    .snippet-box {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+      max-width: 100%;
+    }
+
+    .snippet-code {
+      font-family: var(--mono);
+      font-size: 11px;
+      padding: 7px 10px;
+      background: var(--surface-subtle);
+      border: 1px solid var(--border);
+      border-radius: 4px;
+      max-width: 440px;
+      overflow-x: auto;
+      white-space: nowrap;
+    }
+
+    footer {
+      border-top: 1px solid var(--border);
+      padding: 20px 0 36px;
+      font-size: 12px;
+      color: var(--muted);
+    }
   </style>
 </head>
-<body class="min-h-screen antialiased">
+<body>
 
-  <!-- Top Bar -->
-  <header class="border-b border-slate-200/80 bg-white/85 backdrop-blur sticky top-0 z-30">
-    <div class="max-w-6xl mx-auto px-4 sm:px-6 py-3.5 flex flex-wrap items-center justify-between gap-3">
-      <div class="flex items-center gap-2.5">
-        <div class="w-8 h-8 rounded-lg bg-blue-600 text-white font-extrabold flex items-center justify-center shadow-sm">
-          M
-        </div>
-        <div>
-          <span class="font-extrabold text-slate-900 tracking-tight text-lg">MarkMySite</span>
-          <span class="ml-2 text-xs font-medium px-2 py-0.5 rounded-full bg-amber-100 text-amber-800">Security + B2AI</span>
-        </div>
+  <header class="topbar">
+    <div class="container topbar-inner">
+      <div class="brand">
+        <span class="brand-name">MarkMySite</span>
+        <span class="brand-sub">DNS / Security / AI Readability</span>
       </div>
-
-      <div class="flex flex-wrap items-center gap-2">
-        <button
-          id="worker-config-toggle"
-          type="button"
-          class="text-xs font-medium px-3 py-1.5 rounded-lg border border-slate-200 bg-slate-50 hover:bg-slate-100 text-slate-700 transition"
-        >
-          ⚙️ Worker Endpoint: <span id="worker-status-pill" class="font-semibold text-slate-600">Demo Mode</span>
+      <div class="topbar-actions">
+        <button id="worker-toggle-btn" type="button" class="btn-secondary">
+          Scanner: <span id="worker-mode-label">Offline Demo</span>
         </button>
-
-        <button
-          id="preview-unlock-btn"
-          type="button"
-          class="text-xs font-semibold px-3 py-1.5 rounded-lg border border-amber-300 bg-amber-50 hover:bg-amber-100 text-amber-900 transition"
-        >
-          🔒 Preview-Only Unlock
+        <button id="preview-toggle-btn" type="button" class="btn-secondary">
+          Preview Unlock: Off
         </button>
-
-        <button
-          id="buy-pack-btn"
-          type="button"
-          class="text-xs font-semibold px-3.5 py-1.5 rounded-lg bg-blue-600 hover:bg-blue-700 text-white shadow-sm transition"
-        >
-          Buy Prompt Pack ($29)
+        <button id="buy-pack-btn" type="button" class="btn-primary">
+          Unlock Prompt Pack ($29)
         </button>
       </div>
     </div>
 
-    <!-- Collapsible Worker URL Bar -->
-    <div id="worker-config-panel" class="hidden border-t border-slate-200 bg-slate-50/90">
-      <div class="max-w-6xl mx-auto px-4 sm:px-6 py-3 flex flex-col sm:flex-row items-stretch sm:items-center gap-2.5">
-        <label for="worker-url-input" class="text-xs font-semibold text-slate-700 whitespace-nowrap">
-          Cloudflare Worker URL:
-        </label>
+    <div id="worker-drawer" class="drawer">
+      <div class="container drawer-row">
+        <label for="worker-url-input">Cloudflare Worker URL:</label>
         <input
           id="worker-url-input"
           type="url"
-          placeholder="[https://markmysite-scanner.your-subdomain.workers.dev](https://markmysite-scanner.your-subdomain.workers.dev)"
-          class="flex-1 text-xs px-3 py-2 rounded-lg border border-slate-300 bg-white focus:outline-none focus:ring-2 focus:ring-blue-500"
+          class="input-text"
+          style="flex: 1 1 320px;"
+          placeholder="https://markmysite-scanner.your-subdomain.workers.dev"
         />
-        <div class="flex items-center gap-2">
-          <button
-            id="save-worker-btn"
-            type="button"
-            class="text-xs font-semibold px-3 py-2 rounded-lg bg-slate-900 text-white hover:bg-slate-800"
-          >
-            Save Endpoint
-          </button>
-          <button
-            id="clear-worker-btn"
-            type="button"
-            class="text-xs font-medium px-3 py-2 rounded-lg border border-slate-300 bg-white text-slate-600 hover:bg-slate-100"
-          >
-            Use Offline Demo
-          </button>
-        </div>
+        <button id="save-worker-btn" type="button" class="btn-primary">Save URL</button>
+        <button id="clear-worker-btn" type="button" class="btn-secondary">Use Offline Demo</button>
       </div>
     </div>
   </header>
 
-  <!-- Entitlement Banner -->
-  <div class="bg-slate-900 text-slate-200 text-xs">
-    <div class="max-w-6xl mx-auto px-4 sm:px-6 py-2 flex flex-wrap items-center justify-between gap-2">
+  <div class="status-strip">
+    <div class="container status-strip-inner">
       <div>
-        <span id="entitlement-status-text" class="font-semibold text-slate-100">Entitlement: Unverified (free preview)</span>
-        <span class="mx-1.5 text-slate-500">•</span>
-        <span id="entitlement-note-text" class="text-slate-300">URL query params are ignored as payment proof; unlocks verify against your Worker KV.</span>
+        <strong id="entitlement-label">Access: Free Scan</strong>
+        <span> — </span>
+        <span id="entitlement-detail">Paid prompts unlock only after Stripe webhook verification on your Worker.</span>
       </div>
-      <button
-        id="reverify-entitlement-btn"
-        type="button"
-        class="underline text-blue-300 hover:text-blue-200 font-medium"
-      >
-        Verify Purchase Status
-      </button>
+      <button id="verify-purchase-btn" type="button" class="btn-link">Check purchase status</button>
     </div>
   </div>
 
-  <!-- Main Content -->
-  <main class="max-w-6xl mx-auto px-4 sm:px-6 py-8 sm:py-10 space-y-8">
+  <main class="container">
 
-    <!-- Hero & Scanner Controls (div instead of form so browser cannot auto-reload) -->
-    <section class="bg-white rounded-2xl border border-slate-200/90 shadow-sm p-6 sm:p-8">
-      <div class="max-w-3xl">
-        <p class="text-xs font-bold uppercase tracking-wider text-blue-600 mb-2">DNS, Headers & AI Agent Legibility</p>
-        <h1 class="text-2xl sm:text-4xl font-extrabold text-slate-900 tracking-tight">
-          See if AI agents can quote you—and if spoofers can impersonate you.
-        </h1>
-        <p class="mt-2.5 text-sm sm:text-base text-slate-600">
-          Scan your domain for SPF, DMARC, CAA, security headers, <code class="text-xs bg-slate-100 px-1.5 py-0.5 rounded">/llms.txt</code>, and plain-text pricing, then copy stack-aware fix prompts.
-        </p>
-      </div>
+    <!-- 1. Scanner Input -->
+    <section class="panel">
+      <p class="eyebrow">Domain Launch & Verification</p>
+      <h1>Set up your domain, mailbox aliases, DNS security, and AI files properly.</h1>
+      <p class="lead">
+        Bought a domain and connected Google Workspace? Scan your live domain for SPF, DKIM, DMARC, CAA certificate limits, HTTP headers, and <code>/llms.txt</code>—then use the tailored prompts below to fix what is missing and re-scan to check your score.
+      </p>
 
-      <div id="scan-controls" class="mt-6 flex flex-col sm:flex-row gap-3">
+      <div class="scan-bar">
         <input
           id="domain-input"
           type="text"
+          class="scan-input"
           value="acme-studio.io"
           placeholder="yourdomain.com"
-          aria-label="Domain to scan"
-          class="flex-1 px-4 py-3 rounded-xl border border-slate-300 text-slate-900 text-sm sm:text-base font-medium focus:outline-none focus:ring-2 focus:ring-blue-500"
+          aria-label="Domain name"
         />
-        <button
-          id="scan-submit-btn"
-          type="button"
-          class="px-6 py-3 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-semibold text-sm sm:text-base shadow-sm transition whitespace-nowrap"
-        >
-          Run Audit
-        </button>
-        <button
-          id="rescan-verify-btn"
-          type="button"
-          class="px-4 py-3 rounded-xl border border-slate-300 bg-slate-50 hover:bg-slate-100 text-slate-800 font-semibold text-sm transition whitespace-nowrap"
-        >
-          ↻ Re-Scan to Verify
-        </button>
+        <button id="run-audit-btn" type="button" class="btn-primary">Run Audit</button>
+        <button id="rescan-btn" type="button" class="btn-secondary">Re-scan Live</button>
       </div>
 
-      <!-- Sample presets + status -->
-      <div class="mt-4 flex flex-wrap items-center justify-between gap-3 text-xs text-slate-500">
-        <div class="flex flex-wrap items-center gap-2">
-          <span class="font-medium text-slate-600">Sample profiles:</span>
-          <button type="button" data-sample="acme-studio.io" class="sample-domain-btn px-2.5 py-1 rounded-md bg-slate-100 hover:bg-slate-200 text-slate-700 font-medium">acme-studio.io (Gaps)</button>
-          <button type="button" data-sample="northstar.dev" class="sample-domain-btn px-2.5 py-1 rounded-md bg-slate-100 hover:bg-slate-200 text-slate-700 font-medium">northstar.dev (Strong)</button>
-          <button type="button" data-sample="quote-wall.co" class="sample-domain-btn px-2.5 py-1 rounded-md bg-slate-100 hover:bg-slate-200 text-slate-700 font-medium">quote-wall.co (PDF Trap)</button>
+      <div class="preset-bar">
+        <div class="preset-group">
+          <span>Try a sample:</span>
+          <button type="button" class="preset-btn" data-domain="acme-studio.io">acme-studio.io</button>
+          <button type="button" class="preset-btn" data-domain="northstar.dev">northstar.dev</button>
+          <button type="button" class="preset-btn" data-domain="quote-wall.co">quote-wall.co</button>
         </div>
-        <div id="scan-meta-line" class="text-xs text-slate-500 font-medium">Initializing...</div>
+        <span id="scan-timestamp">Ready</span>
       </div>
 
-      <div id="scan-alert-box" class="hidden mt-4 rounded-xl border px-4 py-3 text-xs font-medium"></div>
+      <div id="alert-banner" class="notice"></div>
     </section>
 
-    <!-- Dual Score Gauges + Stack Telemetry -->
-    <section class="grid grid-cols-1 lg:grid-cols-3 gap-6">
-      <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-6 flex items-center gap-5">
-        <div class="relative w-24 h-24 shrink-0">
-          <svg class="w-24 h-24 -rotate-90" viewBox="0 0 100 100">
-            <circle cx="50" cy="50" r="42" stroke="#E2E8F0" stroke-width="10" fill="none" />
-            <circle id="sec-gauge-circle" class="gauge-ring" cx="50" cy="50" r="42" stroke="#2563EB" stroke-width="10" stroke-linecap="round" fill="none" stroke-dasharray="263.89" stroke-dashoffset="263.89" />
-          </svg>
-          <div class="absolute inset-0 flex flex-col items-center justify-center">
-            <span id="sec-score-num" class="text-2xl font-extrabold text-slate-900">0</span>
-            <span class="text-[10px] font-semibold uppercase text-slate-400">/100</span>
-          </div>
+    <!-- 2. Scores & Stack -->
+    <section class="summary-grid">
+      <div class="panel">
+        <div class="score-header">
+          <h2>DNS & Security</h2>
+          <span id="sec-band-tag" class="tag">Pending</span>
         </div>
-        <div>
-          <span id="sec-grade-pill" class="text-xs font-bold px-2.5 py-0.5 rounded-full bg-slate-100 text-slate-700">Ready</span>
-          <h2 class="mt-1.5 text-lg font-bold text-slate-900">Security & Email Auth</h2>
-          <p class="mt-1 text-xs text-slate-600 leading-relaxed">
-            HTTPS redirect, HSTS, staged CSP, SPF lookup ceiling, DMARC policy, CAA, and bundle secret checks.
-          </p>
+        <div class="score-number">
+          <span id="sec-score-val">0</span> <span class="score-max">/ 100</span>
         </div>
+        <div class="meter"><div id="sec-meter-bar" class="meter-fill"></div></div>
+        <p class="score-desc">
+          SPF lookup ceiling, DKIM signing, staged DMARC, CAA certificate limiting, HTTPS redirect, HSTS, and CSP.
+        </p>
       </div>
 
-      <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-6 flex items-center gap-5">
-        <div class="relative w-24 h-24 shrink-0">
-          <svg class="w-24 h-24 -rotate-90" viewBox="0 0 100 100">
-            <circle cx="50" cy="50" r="42" stroke="#E2E8F0" stroke-width="10" fill="none" />
-            <circle id="b2ai-gauge-circle" class="gauge-ring" cx="50" cy="50" r="42" stroke="#0D9488" stroke-width="10" stroke-linecap="round" fill="none" stroke-dasharray="263.89" stroke-dashoffset="263.89" />
-          </svg>
-          <div class="absolute inset-0 flex flex-col items-center justify-center">
-            <span id="b2ai-score-num" class="text-2xl font-extrabold text-slate-900">0</span>
-            <span class="text-[10px] font-semibold uppercase text-slate-400">/100</span>
-          </div>
+      <div class="panel">
+        <div class="score-header">
+          <h2>Site & AI Readability</h2>
+          <span id="ai-band-tag" class="tag">Pending</span>
         </div>
-        <div>
-          <span id="b2ai-grade-pill" class="text-xs font-bold px-2.5 py-0.5 rounded-full bg-slate-100 text-slate-700">Ready</span>
-          <h2 class="mt-1.5 text-lg font-bold text-slate-900">B2AI Readiness</h2>
-          <p class="mt-1 text-xs text-slate-600 leading-relaxed">
-            AI crawler access, <code class="bg-slate-100 px-1 rounded">/llms.txt</code>, server-rendered HTML, plain-text pricing, SLAs, and Schema.org JSON-LD.
-          </p>
+        <div class="score-number">
+          <span id="ai-score-val">0</span> <span class="score-max">/ 100</span>
         </div>
+        <div class="meter"><div id="ai-meter-bar" class="meter-fill"></div></div>
+        <p class="score-desc">
+          <code>/llms.txt</code> summary, crawler access, server-rendered HTML, plain-text pricing/terms, and JSON-LD schema.
+        </p>
       </div>
 
-      <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-6 flex flex-col justify-between">
-        <div>
-          <div class="flex items-center justify-between">
-            <h2 class="text-sm font-bold uppercase tracking-wider text-slate-500">Detected Stack</h2>
-            <span id="scan-source-badge" class="text-[11px] font-semibold px-2 py-0.5 rounded bg-amber-100 text-amber-800">Offline Demo</span>
-          </div>
-          <dl class="mt-3 space-y-2 text-xs">
-            <div class="flex justify-between gap-2">
-              <dt class="text-slate-500">Domain:</dt>
-              <dd id="tel-domain" class="font-semibold text-slate-900 truncate">—</dd>
-            </div>
-            <div class="flex justify-between gap-2">
-              <dt class="text-slate-500">Host / Edge:</dt>
-              <dd id="tel-host" class="font-semibold text-slate-900">—</dd>
-            </div>
-            <div class="flex justify-between gap-2">
-              <dt class="text-slate-500">Framework:</dt>
-              <dd id="tel-framework" class="font-semibold text-slate-900">—</dd>
-            </div>
-            <div class="flex justify-between gap-2">
-              <dt class="text-slate-500">Mail & SPF Lookups:</dt>
-              <dd id="tel-mail" class="font-semibold text-slate-900">—</dd>
-            </div>
-          </dl>
+      <div class="panel">
+        <div class="score-header">
+          <h2>Detected Setup</h2>
+          <span id="source-mode-tag" class="tag">Offline Demo</span>
         </div>
-
-        <div class="mt-4 pt-3 border-t border-slate-100 flex items-center gap-2">
+        <ul class="kv-list">
+          <li><span class="kv-key">Domain</span><span id="kv-domain" class="kv-val">—</span></li>
+          <li><span class="kv-key">Hosting</span><span id="kv-host" class="kv-val">—</span></li>
+          <li><span class="kv-key">Framework</span><span id="kv-framework" class="kv-val">—</span></li>
+          <li><span class="kv-key">Mail & SPF</span><span id="kv-mail" class="kv-val">—</span></li>
+        </ul>
+        <div class="dkim-row">
           <input
-            id="dkim-selector-input"
+            id="dkim-input"
             type="text"
-            placeholder="Custom DKIM selector (e.g. s1)"
-            class="flex-1 text-xs px-2.5 py-1.5 rounded-lg border border-slate-200 focus:outline-none focus:ring-1 focus:ring-blue-500"
+            class="input-text"
+            placeholder="Custom DKIM selector (e.g. google)"
           />
-          <button
-            id="apply-dkim-btn"
-            type="button"
-            class="text-xs font-semibold px-2.5 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700"
-          >
-            Note
-          </button>
+          <button id="dkim-save-btn" type="button" class="btn-secondary">Note</button>
         </div>
       </div>
     </section>
 
-    <!-- Audit Findings Checklist -->
-    <section class="bg-white rounded-2xl border border-slate-200 shadow-sm p-6 sm:p-8">
-      <div class="flex flex-wrap items-center justify-between gap-3 mb-5">
+    <!-- 3. Findings Ledger -->
+    <section class="panel">
+      <div class="section-head">
         <div>
-          <h2 class="text-xl font-bold text-slate-900">Audit Findings</h2>
-          <p class="text-xs text-slate-500 mt-0.5">DKIM custom selectors and absent root session cookies are not penalized as false failures.</p>
+          <h2>Audit Checklist</h2>
+          <p class="section-sub">Custom DKIM selectors and sites without session cookies are marked informational rather than failed.</p>
         </div>
-        <div class="flex flex-wrap gap-1.5 text-xs font-semibold">
-          <button type="button" data-filter="all" class="filter-btn px-3 py-1.5 rounded-lg bg-slate-900 text-white">All</button>
-          <button type="button" data-filter="action" class="filter-btn px-3 py-1.5 rounded-lg bg-slate-100 text-slate-700 hover:bg-slate-200">Needs Attention</button>
-          <button type="button" data-filter="security" class="filter-btn px-3 py-1.5 rounded-lg bg-slate-100 text-slate-700 hover:bg-slate-200">Security</button>
-          <button type="button" data-filter="b2ai" class="filter-btn px-3 py-1.5 rounded-lg bg-slate-100 text-slate-700 hover:bg-slate-200">B2AI</button>
+        <div class="filter-group">
+          <button type="button" class="filter-tab active" data-filter="all">All checks</button>
+          <button type="button" class="filter-tab" data-filter="action">Needs work</button>
+          <button type="button" class="filter-tab" data-filter="security">DNS & Security</button>
+          <button type="button" class="filter-tab" data-filter="b2ai">AI & Content</button>
         </div>
       </div>
 
-      <div id="checks-grid" class="grid grid-cols-1 md:grid-cols-2 gap-3"></div>
+      <div id="checks-ledger" class="ledger"></div>
     </section>
 
-    <!-- Stack-Aware Fix Prompts -->
-    <section class="space-y-5">
-      <div class="flex flex-wrap items-end justify-between gap-3">
+    <!-- 4. Stack-Aware Fix Prompts -->
+    <section>
+      <div class="section-head">
         <div>
-          <span class="text-xs font-bold uppercase tracking-wider text-teal-700">Copy-Paste Remediation</span>
-          <h2 class="text-xl sm:text-2xl font-extrabold text-slate-900">Stack-Aware AI Fix Prompts</h2>
+          <h2>Step-by-Step Fix Prompts</h2>
+          <p class="section-sub">Paste these into your code editor or AI assistant to generate the exact DNS records, headers, and site files for your stack, then re-scan.</p>
         </div>
-        <p class="text-xs text-slate-500">Tailored to your detected host, framework, mail provider, and external script origins.</p>
       </div>
 
-      <div class="bg-white rounded-2xl border-2 border-teal-500/70 shadow-sm p-6">
-        <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
-          <div class="flex items-center gap-2">
-            <span class="text-xs font-bold px-2.5 py-0.5 rounded-full bg-teal-100 text-teal-800">FREE QUICK-WIN</span>
-            <h3 id="free-prompt-title" class="text-base font-bold text-slate-900">Unlocked: /llms.txt Generator</h3>
+      <!-- Free Unlocked Prompt -->
+      <div class="prompt-box featured">
+        <div class="prompt-top">
+          <div>
+            <span class="tag pass">Included Free</span>
+            <strong id="free-title" style="margin-left: 8px; font-size: 14px;">/llms.txt Site Summary Prompt</strong>
           </div>
-          <div class="flex items-center gap-2">
-            <span id="free-prompt-stack-tag" class="text-xs font-medium text-slate-500"></span>
-            <button
-              id="copy-free-prompt-btn"
-              type="button"
-              class="text-xs font-semibold px-3 py-1.5 rounded-lg bg-teal-600 hover:bg-teal-700 text-white transition"
-            >
-              Copy Free Prompt
-            </button>
+          <div style="display: flex; align-items: center; gap: 8px;">
+            <span id="free-stack-note" style="font-family: var(--mono); font-size: 11px; color: var(--muted);"></span>
+            <button id="copy-free-btn" type="button" class="btn-primary">Copy Prompt</button>
           </div>
         </div>
-        <pre id="free-prompt-code" class="text-xs bg-slate-900 text-slate-100 rounded-xl p-4 overflow-x-auto whitespace-pre-wrap leading-relaxed"></pre>
+        <pre id="free-prompt-body" class="prompt-pre"></pre>
       </div>
 
-      <div id="paid-prompts-grid" class="grid grid-cols-1 md:grid-cols-2 gap-5"></div>
+      <!-- Paid Prompt Grid -->
+      <div id="paid-prompts-container" class="prompt-grid"></div>
     </section>
 
-    <!-- Embeddable Verification Badge -->
-    <section class="bg-white rounded-2xl border border-slate-200 shadow-sm p-6 flex flex-col md:flex-row items-start md:items-center justify-between gap-4">
+    <!-- 5. The Playbook (Directly from your Google Doc workflow) -->
+    <section class="panel">
+      <p class="eyebrow">The Complete Workflow</p>
+      <h2>How the Domain, Workspace & Launch Process Fits Together</h2>
+      <p class="section-sub">
+        Follow this sequence when launching a new domain so you avoid paying for extra inboxes, burning hosting build credits, or locking yourself out with strict policies too early.
+      </p>
+
+      <div class="playbook-steps">
+        <div class="step-card">
+          <span class="step-num">Step 1</span>
+          <h3>Buy Domain & Keep Secrets Out of Git</h3>
+          <p>Register your domain where you control DNS directly. Keep your repo clean (<code>index.html</code>, <code>worker/</code>, workflows) and store Stripe or Worker keys strictly in environment secrets.</p>
+        </div>
+
+        <div class="step-card">
+          <span class="step-num">Step 2</span>
+          <h3>Google Workspace + Inbox Aliases</h3>
+          <p>Start on Google Workspace entry tier (Business Starter) with one primary mailbox like <code>hello@yourdomain.com</code> for Gmail and Docs. Add free email aliases such as <code>security@</code> and <code>dmarc-reports@</code> into that inbox (verify current alias caps in Google Admin).</p>
+        </div>
+
+        <div class="step-card">
+          <span class="step-num">Step 3</span>
+          <h3>Test on GitHub, Host Without Wasting Credits</h3>
+          <p>Run smoke checks in GitHub Actions first. If hosting on Netlify or static edge hosting, add build-ignore rules on non-release commits so quick edits do not burn monthly build limits.</p>
+        </div>
+
+        <div class="step-card">
+          <span class="step-num">Step 4</span>
+          <h3>Scan, Run Prompts & Re-Scan</h3>
+          <p>Run your free domain audit above, apply the <code>/llms.txt</code> quick win, unlock the full prompt pack for your stack, publish your DNS and header updates, and click <strong>Re-scan Live</strong> to verify the new scores.</p>
+        </div>
+      </div>
+
+      <h3 style="margin-bottom: 10px;">DNS, Email Authentication & Certificate Limiting Reference</h3>
+      <div class="dns-table-wrap">
+        <table class="dns-table">
+          <thead>
+            <tr>
+              <th>Control</th>
+              <th>Host / Record</th>
+              <th>What to Configure</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>SPF</strong></td>
+              <td><code>TXT</code> on <code>@</code></td>
+              <td>Authorize Google Workspace and active mail senders; stay at or under 10 DNS lookups and avoid <code>+all</code>.</td>
+            </tr>
+            <tr>
+              <td><strong>DKIM</strong></td>
+              <td><code>TXT</code> / <code>CNAME</code> on <code>selector._domainkey</code></td>
+              <td>Generate the signing key inside Google Admin, publish the record at your registrar, and turn on signing.</td>
+            </tr>
+            <tr>
+              <td><strong>DMARC</strong></td>
+              <td><code>TXT</code> on <code>_dmarc</code></td>
+              <td>Roll out in stages (<code>p=none</code> to <code>p=quarantine</code> to <code>p=reject</code>) with <code>rua=mailto:dmarc-reports@yourdomain.com</code>.</td>
+            </tr>
+            <tr>
+              <td><strong>Certificate Limiting (CAA)</strong></td>
+              <td><code>CAA</code> on <code>@</code></td>
+              <td>Limit which Certificate Authorities (for example Let's Encrypt or your edge host) are permitted to issue TLS certificates for your domain.</td>
+            </tr>
+            <tr>
+              <td><strong>BIMI</strong></td>
+              <td><code>TXT</code> on <code>default._bimi</code></td>
+              <td>Optional inbox brand logo once DMARC enforcement (<code>quarantine</code> at 100% or <code>reject</code>) is active.</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- 6. Plain Verification Snippet -->
+    <section class="panel badge-bar">
       <div>
-        <h3 class="text-base font-bold text-slate-900">Embeddable MarkMySite Status Badge</h3>
-        <p class="text-xs text-slate-500 mt-0.5">Share your verified Security & B2AI posture in your footer or README.</p>
-        <div id="badge-preview-wrap" class="mt-3"></div>
+        <h3>Shareable Audit Link</h3>
+        <p class="section-sub">Optional plain HTML status link for your site footer or GitHub README.</p>
+        <div id="badge-preview" style="margin-top: 10px;"></div>
       </div>
-      <div class="w-full md:w-auto flex flex-col gap-2">
-        <code id="badge-snippet-code" class="block text-[11px] bg-slate-100 text-slate-800 px-3 py-2 rounded-lg max-w-md overflow-x-auto whitespace-nowrap"></code>
-        <button
-          id="copy-badge-btn"
-          type="button"
-          class="self-start text-xs font-semibold px-3 py-1.5 rounded-lg border border-slate-300 hover:bg-slate-50 text-slate-700"
-        >
-          Copy Badge HTML
-        </button>
+      <div class="snippet-box">
+        <div id="badge-code" class="snippet-code"></div>
+        <button id="copy-badge-btn" type="button" class="btn-secondary">Copy HTML</button>
       </div>
     </section>
 
   </main>
 
-  <footer class="border-t border-slate-200/80 py-6 text-center text-xs text-slate-500">
-    MarkMySite — Security Headers, Email Auth & B2AI Readiness Scanner. No secrets stored in client code.
+  <footer>
+    <div class="container">
+      MarkMySite — Domain DNS, Certificate Limiting, Headers & AI Readability Audit. Client code stores zero API secrets.
+    </div>
   </footer>
 
   <script>
     (function () {
-      const DEFAULT_WORKER_URL = '';
-      const WORKER_URL_STORAGE_KEY = 'markmysite_worker_url_v1';
-      const ENTITLEMENT_PROOF_STORAGE_KEY = 'markmysite_entitlement_proof_v1';
-      const PENDING_SCAN_STORAGE_KEY = 'markmysite_pending_scan_v1';
+      var DEFAULT_WORKER_URL = "";
+      var WORKER_STORAGE_KEY = "markmysite_worker_url_v1";
+      var PROOF_STORAGE_KEY = "markmysite_entitlement_proof_v1";
+      var PENDING_STORAGE_KEY = "markmysite_pending_scan_v1";
 
-      let isPaidPromptsUnlocked = false;
-      let isPreviewUnlockOnly = false;
-      let verifiedEntitlementProof = '';
-      let verifiedEntitlementDomain = '';
-      let activeFindingFilter = 'all';
-      let customDkimSelectorName = '';
-      let currentReport = null;
+      var isPaidUnlocked = false;
+      var isPreviewUnlocked = false;
+      var entitlementProof = "";
+      var entitlementDomain = "";
+      var currentFilter = "all";
+      var customDkimSelector = "";
+      var activeReport = null;
 
-      function safeGetItem(key) {
-        try { return window.localStorage.getItem(key) || ''; } catch (e) { return ''; }
-      }
-      function safeSetItem(key, val) {
-        try { window.localStorage.setItem(key, val); } catch (e) {}
-      }
-      function safeRemoveItem(key) {
-        try { window.localStorage.removeItem(key); } catch (e) {}
+      function storageGet(key) {
+        try {
+          return window.localStorage.getItem(key) || "";
+        } catch (err) {
+          return "";
+        }
       }
 
-      function normalizeDomain(input) {
-        return String(input || '')
+      function storageSet(key, value) {
+        try {
+          window.localStorage.setItem(key, value);
+        } catch (err) {}
+      }
+
+      function storageRemove(key) {
+        try {
+          window.localStorage.removeItem(key);
+        } catch (err) {}
+      }
+
+      function el(tag, className, text) {
+        var node = document.createElement(tag);
+        if (className) node.className = className;
+        if (text !== undefined && text !== null) node.textContent = String(text);
+        return node;
+      }
+
+      function normalizeDomain(raw) {
+        return String(raw || "")
           .trim()
-          .replace(/^https?:\/\//i, '')
-          .replace(/[/?#].*$/, '')
-          .replace(/^www\./i, '')
-          .replace(/:\d+$/, '')
+          .replace(/^https?:\/\//i, "")
+          .replace(/[/?#].*$/, "")
+          .replace(/^www\./i, "")
+          .replace(/:\d+$/, "")
           .toLowerCase();
       }
 
-      function escapeHtml(str) {
-        return String(str == null ? '' : str)
-          .replace(/&/g, '&')
-          .replace(/</g, '<')
-          .replace(/>/g, '>')
-          .replace(/"/g, '"')
-          .replace(/'/g, ''');
+      function getWorkerUrl() {
+        var saved = (storageGet(WORKER_STORAGE_KEY) || DEFAULT_WORKER_URL || "").trim();
+        return saved.replace(/\/+$/, "");
       }
 
-      function getConfiguredWorkerUrl() {
-        const saved = (safeGetItem(WORKER_URL_STORAGE_KEY) || DEFAULT_WORKER_URL || '').trim();
-        return saved.replace(/\/+$/, '');
-      }
-
-      function showAlert(message, tone) {
-        const box = document.getElementById('scan-alert-box');
+      function setBanner(msg, type) {
+        var box = document.getElementById("alert-banner");
         if (!box) return;
-        if (!message) {
-          box.className = 'hidden mt-4 rounded-xl border px-4 py-3 text-xs font-medium';
-          box.textContent = '';
+        if (!msg) {
+          box.className = "notice";
+          box.textContent = "";
           return;
         }
-        const styles =
-          tone === 'error'
-            ? 'bg-red-50 border-red-200 text-red-800'
-            : tone === 'success'
-            ? 'bg-emerald-50 border-emerald-200 text-emerald-800'
-            : 'bg-amber-50 border-amber-200 text-amber-900';
-        box.className = 'mt-4 rounded-xl border px-4 py-3 text-xs font-medium ' + styles;
-        box.textContent = message;
+        var cls = "notice visible";
+        if (type === "error") cls += " error";
+        if (type === "success") cls += " success";
+        box.className = cls;
+        box.textContent = msg;
       }
 
-      // Deterministic hash so any custom domain typed in Demo Mode gets distinct scores
-      function hashDomain(str) {
-        let h = 2166136261;
-        for (let i = 0; i < str.length; i++) {
-          h ^= str.charCodeAt(i);
+      function hashString(text) {
+        var h = 2166136261;
+        for (var i = 0; i < text.length; i++) {
+          h ^= text.charCodeAt(i);
           h = Math.imul(h, 16777619);
         }
         return Math.abs(h);
       }
 
-      function buildOfflineSampleReport(domain) {
-        const presets = {
-          'northstar.dev': {
-            host: 'Cloudflare',
-            framework: 'Astro',
-            mailProvider: 'Google Workspace',
+      function buildDemoReport(domain) {
+        var presets = {
+          "northstar.dev": {
+            host: "Cloudflare",
+            framework: "Astro",
+            mailProvider: "Google Workspace",
             spfLookups: 4,
-            dmarcRaw: 'v=DMARC1; p=reject; rua=mailto:dmarc@northstar.dev',
-            externalOrigins: ['[https://js.stripe.com](https://js.stripe.com)'],
-            pricingSamples: ['$29/mo', '$99/mo'],
             scores: { security: 92, b2ai: 90 },
             checks: [
-              { id: 'https_redirect', pillar: 'security', severity: 'critical', title: 'Permanent 301/308 HTTPS Redirect', status: 'pass' },
-              { id: 'hsts', pillar: 'security', severity: 'high', title: 'Strict-Transport-Security (HSTS)', status: 'pass' },
-              { id: 'csp', pillar: 'security', severity: 'high', title: 'Content-Security-Policy (CSP)', status: 'pass' },
-              { id: 'spf', pillar: 'security', severity: 'critical', title: 'SPF Record & Lookup Ceiling', status: 'pass', detail: '4/10 lookups.' },
-              { id: 'dmarc', pillar: 'security', severity: 'critical', title: 'DMARC Enforcement Policy', status: 'pass', detail: 'p=reject active.' },
-              { id: 'dkim', pillar: 'security', severity: 'medium', title: 'DKIM Public Signing Selector', status: 'pass', detail: 'Selector "google".' },
-              { id: 'cookies', pillar: 'security', severity: 'low', title: 'Session Cookie Flags', status: 'na', detail: 'No root session cookies.' },
-              { id: 'llms_txt', pillar: 'b2ai', severity: 'high', title: '/llms.txt Agent Summary File', status: 'pass' },
-              { id: 'plain_pricing', pillar: 'b2ai', severity: 'high', title: 'Plain-Text Starting Prices', status: 'pass', detail: '$29/mo, $99/mo' },
-              { id: 'json_ld', pillar: 'b2ai', severity: 'medium', title: 'Valid Schema.org JSON-LD', status: 'pass' }
+              { id: "https_redirect", pillar: "security", title: "Permanent 301/308 HTTPS Redirect", status: "pass" },
+              { id: "hsts", pillar: "security", title: "Strict-Transport-Security (HSTS)", status: "pass" },
+              { id: "csp", pillar: "security", title: "Content-Security-Policy (CSP)", status: "pass" },
+              { id: "spf", pillar: "security", title: "SPF Record & 10-Lookup Limit", status: "pass", detail: "4/10 lookups" },
+              { id: "dmarc", pillar: "security", title: "DMARC Policy (_dmarc)", status: "pass", detail: "p=reject active" },
+              { id: "dkim", pillar: "security", title: "DKIM Signing Key", status: "pass", detail: "Selector google._domainkey" },
+              { id: "caa", pillar: "security", title: "Certificate Limiting (CAA)", status: "pass", detail: "Restricted to Let's Encrypt" },
+              { id: "llms_txt", pillar: "b2ai", title: "/llms.txt Plain-Text Summary", status: "pass" },
+              { id: "plain_pricing", pillar: "b2ai", title: "Plain-Text Pricing (No Quote Wall)", status: "pass", detail: "$29/mo, $99/mo" },
+              { id: "json_ld", pillar: "b2ai", title: "Valid Schema.org JSON-LD", status: "pass" }
             ]
           },
-          'quote-wall.co': {
-            host: 'Vercel',
-            framework: 'Next.js',
-            mailProvider: 'Microsoft 365',
+          "quote-wall.co": {
+            host: "Vercel",
+            framework: "Next.js",
+            mailProvider: "Microsoft 365",
             spfLookups: 12,
-            dmarcRaw: null,
-            externalOrigins: ['[https://www.googletagmanager.com](https://www.googletagmanager.com)', '[https://js.stripe.com](https://js.stripe.com)'],
-            pricingSamples: [],
-            scores: { security: 48, b2ai: 32 },
+            scores: { security: 46, b2ai: 32 },
             checks: [
-              { id: 'https_redirect', pillar: 'security', severity: 'critical', title: 'Permanent 301/308 HTTPS Redirect', status: 'pass' },
-              { id: 'hsts', pillar: 'security', severity: 'high', title: 'Strict-Transport-Security (HSTS)', status: 'fail' },
-              { id: 'csp', pillar: 'security', severity: 'high', title: 'Content-Security-Policy (CSP)', status: 'fail' },
-              { id: 'spf', pillar: 'security', severity: 'critical', title: 'SPF Record & Lookup Ceiling', status: 'warning', detail: '12/10 lookups (permerror risk).' },
-              { id: 'dmarc', pillar: 'security', severity: 'critical', title: 'DMARC Enforcement Policy', status: 'fail', detail: 'No _dmarc TXT found.' },
-              { id: 'dkim', pillar: 'security', severity: 'medium', title: 'DKIM Public Signing Selector', status: 'unverified', detail: 'Custom selector unverified.' },
-              { id: 'llms_txt', pillar: 'b2ai', severity: 'high', title: '/llms.txt Agent Summary File', status: 'fail' },
-              { id: 'plain_pricing', pillar: 'b2ai', severity: 'high', title: 'Plain-Text Starting Prices', status: 'fail', detail: 'PDF / quote-wall detected.' },
-              { id: 'timelines', pillar: 'b2ai', severity: 'medium', title: 'Delivery & Onboarding Timelines', status: 'warning' },
-              { id: 'json_ld', pillar: 'b2ai', severity: 'medium', title: 'Valid Schema.org JSON-LD', status: 'fail' }
+              { id: "https_redirect", pillar: "security", title: "Permanent 301/308 HTTPS Redirect", status: "pass" },
+              { id: "hsts", pillar: "security", title: "Strict-Transport-Security (HSTS)", status: "fail" },
+              { id: "csp", pillar: "security", title: "Content-Security-Policy (CSP)", status: "fail" },
+              { id: "spf", pillar: "security", title: "SPF Record & 10-Lookup Limit", status: "warning", detail: "12/10 lookups (permerror risk)" },
+              { id: "dmarc", pillar: "security", title: "DMARC Policy (_dmarc)", status: "fail", detail: "Missing _dmarc record" },
+              { id: "dkim", pillar: "security", title: "DKIM Signing Key", status: "unverified", detail: "Custom selector not yet noted" },
+              { id: "caa", pillar: "security", title: "Certificate Limiting (CAA)", status: "warning", detail: "No CAA restriction on @" },
+              { id: "llms_txt", pillar: "b2ai", title: "/llms.txt Plain-Text Summary", status: "fail" },
+              { id: "plain_pricing", pillar: "b2ai", title: "Plain-Text Pricing (No Quote Wall)", status: "fail", detail: "Pricing gated behind PDF" },
+              { id: "json_ld", pillar: "b2ai", title: "Valid Schema.org JSON-LD", status: "fail" }
             ]
           }
         };
 
-        const seed = hashDomain(domain);
-        const dynamicSec = domain === 'acme-studio.io' ? 64 : 52 + (seed % 34);
-        const dynamicAi = domain === 'acme-studio.io' ? 58 : 44 + ((seed >> 3) % 40);
+        var seed = hashString(domain);
+        var secScore = domain === "acme-studio.io" ? 64 : 50 + (seed % 35);
+        var aiScore = domain === "acme-studio.io" ? 58 : 44 + ((seed >> 3) % 38);
+        var lookups = 4 + (seed % 6);
 
-        const chosen = presets[domain] || {
-          host: ['Netlify', 'Vercel', 'Cloudflare', 'GitHub Pages'][seed % 4],
-          framework: ['Static HTML / Edge', 'Next.js', 'Astro', 'SPA (React / Vite)'][(seed >> 2) % 4],
-          mailProvider: ['Google Workspace', 'Microsoft 365', 'Proton Mail'][(seed >> 4) % 3],
-          spfLookups: 4 + (seed % 6),
-          dmarcRaw: 'v=DMARC1; p=none; rua=mailto:dmarc-reports@' + domain,
-          externalOrigins: ['[https://js.stripe.com](https://js.stripe.com)', '[https://plausible.io](https://plausible.io)'],
-          pricingSamples: ['$29'],
-          scores: { security: dynamicSec, b2ai: dynamicAi },
+        var profile = presets[domain] || {
+          host: ["Netlify", "GitHub Pages", "Cloudflare", "Vercel"][seed % 4],
+          framework: ["Static HTML", "Next.js", "Astro", "React / Vite"][(seed >> 2) % 4],
+          mailProvider: "Google Workspace",
+          spfLookups: lookups,
+          scores: { security: secScore, b2ai: aiScore },
           checks: [
-            { id: 'https_redirect', pillar: 'security', severity: 'critical', title: 'Permanent 301/308 HTTPS Redirect', status: 'pass' },
-            { id: 'mixed_content', pillar: 'security', severity: 'high', title: 'HTTPS Subresources (No Mixed Content)', status: 'pass' },
-            { id: 'hsts', pillar: 'security', severity: 'high', title: 'Strict-Transport-Security (HSTS)', status: 'pass' },
-            { id: 'csp', pillar: 'security', severity: 'high', title: 'Content-Security-Policy (CSP)', status: 'fail', detail: 'Missing staged Report-Only CSP.' },
-            { id: 'spf', pillar: 'security', severity: 'critical', title: 'SPF Record & Lookup Ceiling', status: 'pass', detail: (4 + (seed % 6)) + '/10 lookups.' },
-            { id: 'dmarc', pillar: 'security', severity: 'critical', title: 'DMARC Enforcement Policy', status: 'warning', detail: 'p=none (monitoring only).' },
-            { id: 'dkim', pillar: 'security', severity: 'medium', title: 'DKIM Public Signing Selector', status: 'unverified', detail: 'Custom selector unverified.' },
-            { id: 'cookies', pillar: 'security', severity: 'low', title: 'Session Cookie Flags', status: 'na', detail: 'No root session cookies.' },
-            { id: 'security_txt', pillar: 'security', severity: 'low', title: '/.well-known/security.txt', status: 'warning' },
-            { id: 'robots_ai', pillar: 'b2ai', severity: 'high', title: 'AI Crawler Access (robots.txt)', status: 'pass' },
-            { id: 'llms_txt', pillar: 'b2ai', severity: 'high', title: '/llms.txt Agent Summary File', status: 'fail' },
-            { id: 'plain_pricing', pillar: 'b2ai', severity: 'high', title: 'Plain-Text Starting Prices', status: 'pass', detail: '$29' },
-            { id: 'timelines', pillar: 'b2ai', severity: 'medium', title: 'Delivery & Onboarding Timelines', status: 'warning' },
-            { id: 'policies', pillar: 'b2ai', severity: 'medium', title: 'Plain-Paragraph Refund & Cancellation Terms', status: 'warning' },
-            { id: 'json_ld', pillar: 'b2ai', severity: 'medium', title: 'Valid Schema.org JSON-LD', status: 'fail' }
+            { id: "https_redirect", pillar: "security", title: "Permanent 301/308 HTTPS Redirect", status: "pass" },
+            { id: "hsts", pillar: "security", title: "Strict-Transport-Security (HSTS)", status: "pass" },
+            { id: "csp", pillar: "security", title: "Content-Security-Policy (CSP)", status: "fail", detail: "Start with Report-Only mode" },
+            { id: "spf", pillar: "security", title: "SPF Record & 10-Lookup Limit", status: "pass", detail: lookups + "/10 lookups" },
+            { id: "dmarc", pillar: "security", title: "DMARC Policy (_dmarc)", status: "warning", detail: "p=none (monitoring only)" },
+            { id: "dkim", pillar: "security", title: "DKIM Signing Key", status: "unverified", detail: "Verify selector._domainkey in DNS" },
+            { id: "caa", pillar: "security", title: "Certificate Limiting (CAA)", status: "warning", detail: "No root CAA record detected" },
+            { id: "cookies", pillar: "security", title: "Session Cookie Flags", status: "na", detail: "No root session cookies" },
+            { id: "security_txt", pillar: "security", title: "/.well-known/security.txt", status: "warning", detail: "Route Contact to security@" + domain },
+            { id: "robots_ai", pillar: "b2ai", title: "AI Crawler Access (robots.txt)", status: "pass" },
+            { id: "llms_txt", pillar: "b2ai", title: "/llms.txt Plain-Text Summary", status: "fail" },
+            { id: "plain_pricing", pillar: "b2ai", title: "Plain-Text Pricing (No Quote Wall)", status: "pass", detail: "Visible HTML pricing found" },
+            { id: "policies", pillar: "b2ai", title: "Plain-Text Refund & Delivery Terms", status: "warning" },
+            { id: "json_ld", pillar: "b2ai", title: "Valid Schema.org JSON-LD", status: "fail" }
           ]
         };
 
-        const origins = chosen.externalOrigins.join(', ') || 'none detected';
+        var freePromptLines = [
+          "Create a plain-Markdown /llms.txt file at the root of " + domain + " (" + profile.framework + " on " + profile.host + ").",
+          "",
+          "Requirements:",
+          "1. Serve /llms.txt as text/plain; charset=utf-8 without rewriting it to index.html.",
+          "2. Include an H1 with the brand name, a one-sentence summary of who we help, starting prices in plain text, delivery timelines, refund/cancellation rules, and canonical links."
+        ];
+
         return {
           domain: domain,
           isOfflineDemo: true,
           scannedAt: new Date().toISOString(),
-          scores: chosen.scores,
+          scores: profile.scores,
           telemetry: {
-            host: chosen.host,
-            framework: chosen.framework,
-            mailProvider: chosen.mailProvider,
-            spfLookups: chosen.spfLookups,
-            dmarcRaw: chosen.dmarcRaw,
-            externalOrigins: chosen.externalOrigins,
-            pricingSamples: chosen.pricingSamples
+            host: profile.host,
+            framework: profile.framework,
+            mailProvider: profile.mailProvider,
+            spfLookups: profile.spfLookups
           },
-          checks: chosen.checks,
+          checks: profile.checks,
           prompts: {
             freeQuickWin: {
-              id: 'llms_txt',
-              title: 'Unlocked Free Quick-Win: /llms.txt Generator',
+              id: "llms_txt",
+              title: "/llms.txt Site Summary Prompt",
               unlocked: true,
-              prompt:
-                'Create a plain-Markdown /llms.txt file at the static root of ' + domain + ' (' + chosen.framework + ' on ' + chosen.host + ') so AI assistants can cite our offers accurately.\n\n' +
-                '1. Serve /llms.txt with Content-Type: text/plain; charset=utf-8 (do not rewrite to index.html).\n' +
-                '2. Include: # ' + domain + ', a 1-sentence positioning blockquote, ## Core Offers & Starting Prices (' + (chosen.pricingSamples.join(', ') || '[FILL STARTING PRICE]') + '), ## Delivery Timelines & Refund Policy, and ## Canonical URLs.'
+              prompt: freePromptLines.join("\n")
             },
             paidPack: [
               {
-                id: 'security_headers',
-                title: 'Stack Headers & Report-Only CSP (' + chosen.host + ')',
-                previewPrompt:
-                  '[DEMO PREVIEW — Connect Worker & unlock for live scan data]\nConfigure HSTS, X-Content-Type-Options: nosniff, Referrer-Policy, Permissions-Policy, and Content-Security-Policy-Report-Only allowlisting \'self\' and ' + origins + ' on ' + chosen.host + ' for ' + domain + '.'
+                id: "dns_email_auth",
+                title: "1. DNS: SPF, DKIM, DMARC, CAA & BIMI (" + profile.mailProvider + ")",
+                previewPrompt: [
+                  "[Preview Mode — Connect Worker & unlock for live DNS records]",
+                  "Generate copy-paste DNS records for " + domain + " using " + profile.mailProvider + ":",
+                  "- Root (@) TXT SPF record within the 10-lookup ceiling (no +all).",
+                  "- DKIM setup checklist for google._domainkey in Google Admin.",
+                  "- Staged _dmarc TXT rollout (p=none -> quarantine -> reject) sending reports to the dmarc-reports@" + domain + " alias.",
+                  "- Root (@) CAA records limiting TLS certificate issuance to Let's Encrypt and " + profile.host + ".",
+                  "- Readiness steps for default._bimi once DMARC enforcement is active."
+                ].join("\n")
               },
               {
-                id: 'dns_email_auth',
-                title: 'SPF, DMARC & CAA Records (' + chosen.mailProvider + ')',
-                previewPrompt:
-                  '[DEMO PREVIEW — Connect Worker & unlock for live DNS records]\nGenerate root SPF (<=10 lookups), staged _dmarc (quarantine -> reject with rua=mailto:dmarc-reports@' + domain + '), root CAA for Let\'s Encrypt, and DKIM selector verification for ' + chosen.mailProvider + '.'
+                id: "security_headers",
+                title: "2. Staged HTTP Headers & Report-Only CSP (" + profile.host + ")",
+                previewPrompt: [
+                  "[Preview Mode — Connect Worker & unlock for detected script origins]",
+                  "Write the production header config for " + domain + " hosted on " + profile.host + ":",
+                  "- Add Strict-Transport-Security, X-Content-Type-Options: nosniff, Referrer-Policy, Permissions-Policy, and frame protection.",
+                  "- Start Content-Security-Policy-Report-Only so Stripe checkout and scripts can be verified in DevTools before enforcement."
+                ].join("\n")
               },
               {
-                id: 'b2ai_rewrite_schema',
-                title: 'B2AI Plain-Text Pricing & JSON-LD Rewrite',
-                previewPrompt:
-                  '[DEMO PREVIEW — Connect Worker & unlock for crawled routes]\nRewrite quote-gated or ambiguous copy on ' + domain + ' into semantic HTML starting prices, explicit delivery timelines, plain refund terms, and matching Organization + Offer Schema.org JSON-LD.'
+                id: "b2ai_rewrite_schema",
+                title: "3. Plain-Text Pricing, Terms & Schema.org JSON-LD",
+                previewPrompt: [
+                  "[Preview Mode — Connect Worker & unlock for crawled subpages]",
+                  "Rewrite ambiguous or PDF-trapped offer details on " + domain + " into plain HTML starting prices, delivery timelines, and cancellation terms, plus a matching Organization + Offer JSON-LD block."
+                ].join("\n")
               },
               {
-                id: 'security_txt',
-                title: '/.well-known/security.txt Disclosure File',
-                previewPrompt:
-                  '[DEMO PREVIEW — Connect Worker & unlock for tailored file]\nCreate /.well-known/security.txt for ' + domain + ' with Contact: mailto:security@' + domain + ', an Expires timestamp 12 months out, and Canonical: https://' + domain + '/.well-known/security.txt.'
+                id: "security_txt",
+                title: "4. /.well-known/security.txt & Workspace Alias Routing",
+                previewPrompt: [
+                  "[Preview Mode — Connect Worker & unlock for tailored disclosure file]",
+                  "Generate /.well-known/security.txt for " + domain + " pointing Contact: mailto:security@" + domain + " (routed as a Google Workspace alias to your primary mailbox) with a 12-month Expires timestamp."
+                ].join("\n")
               }
             ]
           }
         };
       }
 
-      function gradeForScore(score) {
-        if (score >= 85) return { label: 'Strong Ready', cls: 'bg-emerald-100 text-emerald-800', stroke: '#059669' };
-        if (score >= 65) return { label: 'Moderate Gaps', cls: 'bg-amber-100 text-amber-800', stroke: '#D97706' };
-        return { label: 'High Priority Fixes', cls: 'bg-red-100 text-red-800', stroke: '#DC2626' };
+      function bandForScore(score) {
+        if (score >= 85) return { text: "Strong", cls: "tag pass" };
+        if (score >= 65) return { text: "Needs Polish", cls: "tag warning" };
+        return { text: "Action Needed", cls: "tag fail" };
       }
 
-      function setGauge(prefix, score) {
-        const clamped = Math.max(0, Math.min(100, Number(score) || 0));
-        const circumference = 2 * Math.PI * 42;
-        const offset = circumference - (clamped / 100) * circumference;
-        const circle = document.getElementById(prefix + '-gauge-circle');
-        const num = document.getElementById(prefix + '-score-num');
-        const pill = document.getElementById(prefix + '-grade-pill');
-        const grade = gradeForScore(clamped);
-
-        if (circle) {
-          circle.style.strokeDashoffset = String(offset);
-          circle.setAttribute('stroke', grade.stroke);
-        }
-        if (num) num.textContent = String(clamped);
-        if (pill) {
-          pill.textContent = grade.label;
-          pill.className = 'text-xs font-bold px-2.5 py-0.5 rounded-full ' + grade.cls;
-        }
+      function tagForStatus(status) {
+        if (status === "pass") return { text: "PASS", cls: "tag pass" };
+        if (status === "warning") return { text: "WARN", cls: "tag warning" };
+        if (status === "fail") return { text: "FAIL", cls: "tag fail" };
+        if (status === "unverified") return { text: "UNVERIFIED", cls: "tag" };
+        return { text: "N/A", cls: "tag" };
       }
 
-      function statusBadgeMeta(status) {
-        switch (status) {
-          case 'pass':
-            return { label: 'PASS', cls: 'bg-emerald-100 text-emerald-800 border-emerald-200' };
-          case 'warning':
-            return { label: 'WARN', cls: 'bg-amber-100 text-amber-900 border-amber-200' };
-          case 'fail':
-            return { label: 'FAIL', cls: 'bg-red-100 text-red-800 border-red-200' };
-          case 'unverified':
-            return { label: 'INFO • UNVERIFIED', cls: 'bg-sky-100 text-sky-800 border-sky-200' };
-          default:
-            return { label: 'N/A', cls: 'bg-slate-100 text-slate-600 border-slate-200' };
+      function renderScoresAndStack(report) {
+        var sec = Math.max(0, Math.min(100, Number(report.scores.security) || 0));
+        var ai = Math.max(0, Math.min(100, Number(report.scores.b2ai) || 0));
+
+        document.getElementById("sec-score-val").textContent = String(sec);
+        document.getElementById("sec-meter-bar").style.width = sec + "%";
+        var secBand = bandForScore(sec);
+        var secTag = document.getElementById("sec-band-tag");
+        secTag.textContent = secBand.text;
+        secTag.className = secBand.cls;
+
+        document.getElementById("ai-score-val").textContent = String(ai);
+        document.getElementById("ai-meter-bar").style.width = ai + "%";
+        var aiBand = bandForScore(ai);
+        var aiTag = document.getElementById("ai-band-tag");
+        aiTag.textContent = aiBand.text;
+        aiTag.className = aiBand.cls;
+
+        document.getElementById("kv-domain").textContent = report.domain;
+        document.getElementById("kv-host").textContent = report.telemetry.host || "—";
+        document.getElementById("kv-framework").textContent = report.telemetry.framework || "—";
+        document.getElementById("kv-mail").textContent =
+          (report.telemetry.mailProvider || "—") + " (" + (report.telemetry.spfLookups || 0) + "/10)";
+
+        var modeTag = document.getElementById("source-mode-tag");
+        if (report.isOfflineDemo) {
+          modeTag.textContent = "Offline Demo";
+          modeTag.className = "tag warning";
+        } else {
+          modeTag.textContent = "Live Scan";
+          modeTag.className = "tag pass";
         }
+
+        document.getElementById("scan-timestamp").textContent =
+          (report.isOfflineDemo ? "Demo report for " : "Live scan for ") +
+          report.domain +
+          " at " +
+          new Date(report.scannedAt).toLocaleTimeString();
       }
 
-      function renderChecks(report) {
-        const grid = document.getElementById('checks-grid');
-        if (!grid) return;
+      function renderLedger(report) {
+        var container = document.getElementById("checks-ledger");
+        container.innerHTML = "";
 
-        const items = (report.checks || []).filter(function (c) {
-          if (activeFindingFilter === 'action') return c.status === 'fail' || c.status === 'warning';
-          if (activeFindingFilter === 'security') return c.pillar === 'security';
-          if (activeFindingFilter === 'b2ai') return c.pillar === 'b2ai';
+        var filtered = (report.checks || []).filter(function (item) {
+          if (currentFilter === "action") return item.status === "fail" || item.status === "warning";
+          if (currentFilter === "security") return item.pillar === "security";
+          if (currentFilter === "b2ai") return item.pillar === "b2ai";
           return true;
         });
 
-        if (!items.length) {
-          grid.innerHTML = '<div class="col-span-2 text-xs text-slate-500 py-4">No findings match this filter.</div>';
+        if (filtered.length === 0) {
+          var empty = el("p", "section-sub", "No checks match this filter.");
+          empty.style.padding = "12px 0";
+          container.appendChild(empty);
           return;
         }
 
-        grid.innerHTML = items
-          .map(function (c) {
-            const meta = statusBadgeMeta(c.status);
-            let detail = c.detail || '';
-            if (c.id === 'dkim' && customDkimSelectorName && c.status === 'unverified') {
-              detail = 'Noted custom selector "' + customDkimSelectorName + '._domainkey" (verify TXT in DNS).';
-            }
-            return (
-              '<div class="rounded-xl border border-slate-200 p-3.5 flex items-start justify-between gap-3 bg-slate-50/50">' +
-                '<div>' +
-                  '<div class="flex items-center gap-2">' +
-                    '<span class="text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded bg-slate-200/80 text-slate-700">' + escapeHtml(c.pillar) + '</span>' +
-                    '<h4 class="text-xs sm:text-sm font-semibold text-slate-900">' + escapeHtml(c.title) + '</h4>' +
-                  '</div>' +
-                  (detail ? '<p class="mt-1 text-xs text-slate-500">' + escapeHtml(detail) + '</p>' : '') +
-                '</div>' +
-                '<span class="shrink-0 text-[11px] font-bold px-2.5 py-0.5 rounded-full border ' + meta.cls + '">' +
-                  escapeHtml(meta.label) +
-                '</span>' +
-              '</div>'
-            );
-          })
-          .join('');
+        filtered.forEach(function (item) {
+          var row = el("div", "ledger-row");
+          var left = el("div", "ledger-left");
+
+          var pillarText = item.pillar === "security" ? "DNS/SEC" : "SITE/AI";
+          left.appendChild(el("span", "pillar-code", pillarText));
+          left.appendChild(el("span", "check-title", item.title));
+
+          var detailText = item.detail || "";
+          if (item.id === "dkim" && customDkimSelector && item.status === "unverified") {
+            detailText = "Noted selector " + customDkimSelector + "._domainkey (confirm TXT record in DNS)";
+          }
+          if (detailText) {
+            left.appendChild(el("span", "check-detail", "— " + detailText));
+          }
+
+          var statusMeta = tagForStatus(item.status);
+          var badge = el("span", statusMeta.cls, statusMeta.text);
+
+          row.appendChild(left);
+          row.appendChild(badge);
+          container.appendChild(row);
+        });
+      }
+
+      function copyTextWithFeedback(btn, text) {
+        if (navigator.clipboard && text) {
+          navigator.clipboard.writeText(text);
+        }
+        var original = btn.textContent;
+        btn.textContent = "Copied";
+        setTimeout(function () {
+          btn.textContent = original;
+        }, 1300);
       }
 
       function renderPrompts(report) {
-        const freeWin = (report.prompts && report.prompts.freeQuickWin) || {};
-        const paidPack = (report.prompts && report.prompts.paidPack) || [];
+        var freeWin = (report.prompts && report.prompts.freeQuickWin) || {};
+        var paidPack = (report.prompts && report.prompts.paidPack) || [];
 
-        document.getElementById('free-prompt-title').textContent =
-          freeWin.title || 'Unlocked Free Quick-Win: /llms.txt Generator';
-        document.getElementById('free-prompt-stack-tag').textContent =
-          report.telemetry.framework + ' • ' + report.telemetry.host;
-        document.getElementById('free-prompt-code').textContent = freeWin.prompt || '';
+        document.getElementById("free-title").textContent = freeWin.title || "/llms.txt Site Summary Prompt";
+        document.getElementById("free-stack-note").textContent =
+          (report.telemetry.framework || "") + " / " + (report.telemetry.host || "");
+        document.getElementById("free-prompt-body").textContent = freeWin.prompt || "";
 
-        const grid = document.getElementById('paid-prompts-grid');
-        grid.innerHTML = paidPack
-          .map(function (card, idx) {
-            const hasServerPrompt = typeof card.prompt === 'string' && card.prompt.length > 0;
-            const canReveal = (isPaidPromptsUnlocked && hasServerPrompt) || isPreviewUnlockOnly;
-            const textToDisplay = hasServerPrompt
-              ? card.prompt
-              : card.previewPrompt ||
-                ('Server-gated remediation prompt for ' + report.domain + '.\nUnlock the Prompt Pack ($29) with your live Cloudflare Worker connected to generate and reveal this stack-specific prompt.');
+        var grid = document.getElementById("paid-prompts-container");
+        grid.innerHTML = "";
 
-            const badgeHtml =
-              isPaidPromptsUnlocked && hasServerPrompt
-                ? '<span class="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-800">VERIFIED PAID</span>'
-                : isPreviewUnlockOnly
-                ? '<span class="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-amber-100 text-amber-900">PREVIEW-ONLY</span>'
-                : '<span class="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-slate-200 text-slate-700">LOCKED</span>';
+        paidPack.forEach(function (item, index) {
+          var box = el("div", "prompt-box");
+          var top = el("div", "prompt-top");
 
-            return (
-              '<div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-5 flex flex-col justify-between relative overflow-hidden">' +
-                '<div>' +
-                  '<div class="flex items-start justify-between gap-2 mb-3">' +
-                    '<h3 class="text-sm font-bold text-slate-900">' + escapeHtml(card.title || 'Fix Prompt ' + (idx + 1)) + '</h3>' +
-                    badgeHtml +
-                  '</div>' +
-                  '<pre class="text-xs bg-slate-900 text-slate-100 rounded-xl p-3.5 overflow-x-auto whitespace-pre-wrap leading-relaxed ' + (canReveal ? '' : 'prompt-blur') + '">' + escapeHtml(textToDisplay) + '</pre>' +
-                '</div>' +
-                '<div class="mt-4 flex items-center justify-between gap-2">' +
-                  (canReveal
-                    ? '<button type="button" data-copy-idx="' + idx + '" class="copy-paid-btn text-xs font-semibold px-3 py-1.5 rounded-lg bg-slate-900 hover:bg-slate-800 text-white">Copy Prompt</button>'
-                    : '<button type="button" class="unlock-trigger-btn text-xs font-semibold px-3.5 py-1.5 rounded-lg bg-blue-600 hover:bg-blue-700 text-white">Unlock Prompt Pack ($29)</button>') +
-                  '<span class="text-[11px] text-slate-400">' + escapeHtml(report.domain) + '</span>' +
-                '</div>' +
-              '</div>'
-            );
-          })
-          .join('');
+          var hasServerText = typeof item.prompt === "string" && item.prompt.length > 0;
+          var unlockedToRead = (isPaidUnlocked && hasServerText) || isPreviewUnlocked;
 
-        grid.querySelectorAll('.copy-paid-btn').forEach(function (btn) {
-          btn.addEventListener('click', function () {
-            const idx = Number(btn.getAttribute('data-copy-idx'));
-            const item = paidPack[idx];
-            if (!item) return;
-            const txt = item.prompt || item.previewPrompt || '';
-            if (navigator.clipboard) navigator.clipboard.writeText(txt);
-            const old = btn.textContent;
-            btn.textContent = 'Copied!';
-            setTimeout(function () { btn.textContent = old; }, 1400);
-          });
-        });
+          var titleEl = el("h3", "", item.title || ("Prompt " + (index + 1)));
+          var statusTag;
+          if (isPaidUnlocked && hasServerText) {
+            statusTag = el("span", "tag pass", "Verified Paid");
+          } else if (isPreviewUnlocked) {
+            statusTag = el("span", "tag warning", "Preview Only");
+          } else {
+            statusTag = el("span", "tag", "Locked");
+          }
 
-        grid.querySelectorAll('.unlock-trigger-btn').forEach(function (btn) {
-          btn.addEventListener('click', startCheckoutFlow);
+          top.appendChild(titleEl);
+          top.appendChild(statusTag);
+
+          var bodyText = hasServerText
+            ? item.prompt
+            : (item.previewPrompt || ("Server-gated prompt for " + report.domain + ". Complete checkout with your live Cloudflare Worker connected to generate this prompt."));
+
+          var pre = el("pre", unlockedToRead ? "prompt-pre" : "prompt-pre locked", bodyText);
+
+          var foot = el("div", "prompt-foot");
+          if (unlockedToRead) {
+            var copyBtn = el("button", "btn-secondary", "Copy Prompt");
+            copyBtn.type = "button";
+            copyBtn.addEventListener("click", function () {
+              copyTextWithFeedback(copyBtn, bodyText);
+            });
+            foot.appendChild(copyBtn);
+          } else {
+            var unlockBtn = el("button", "btn-primary", "Unlock Pack ($29)");
+            unlockBtn.type = "button";
+            unlockBtn.addEventListener("click", beginCheckout);
+            foot.appendChild(unlockBtn);
+          }
+
+          var domainNote = el("span", "brand-sub", report.domain);
+          foot.appendChild(domainNote);
+
+          box.appendChild(top);
+          box.appendChild(pre);
+          box.appendChild(foot);
+          grid.appendChild(box);
         });
       }
 
       function renderBadge(report) {
-        const sec = report.scores.security;
-        const ai = report.scores.b2ai;
-        const pageUrl = window.location.origin + window.location.pathname;
-        const badgeHtml = '<a href="' + pageUrl + '?domain=' + encodeURIComponent(report.domain) + '" target="_blank" rel="noopener" style="display:inline-flex;align-items:center;gap:8px;padding:6px 12px;border-radius:999px;background:#0F172A;color:#F8FAFC;font:600 12px/1 Inter,system-ui,sans-serif;text-decoration:none;"><span>MarkMySite</span><span style="background:#2563EB;padding:2px 7px;border-radius:999px;">Sec ' + sec + '</span><span style="background:#0D9488;padding:2px 7px;border-radius:999px;">B2AI ' + ai + '</span></a>';
+        var baseUrl = window.location.origin + window.location.pathname;
+        var targetHref = baseUrl + "?domain=" + encodeURIComponent(report.domain);
+        var label = "MarkMySite: DNS/Sec " + report.scores.security + "/100 | AI " + report.scores.b2ai + "/100";
 
-        document.getElementById('badge-preview-wrap').innerHTML = badgeHtml;
-        document.getElementById('badge-snippet-code').textContent = badgeHtml;
+        var previewWrap = document.getElementById("badge-preview");
+        previewWrap.innerHTML = "";
+        var link = el("a", "", label);
+        link.href = targetHref;
+        link.target = "_blank";
+        link.rel = "noopener";
+        link.style.cssText =
+          "display:inline-block;padding:5px 10px;border:1px solid #141413;border-radius:3px;background:#FFFFFF;color:#141413;font:600 12px/1.2 ui-monospace,monospace;text-decoration:none;";
+        previewWrap.appendChild(link);
+
+        var htmlSnippet =
+          '<a href="' + targetHref + '" target="_blank" rel="noopener" style="display:inline-block;padding:5px 10px;border:1px solid #141413;border-radius:3px;background:#FFFFFF;color:#141413;font:600 12px/1.2 monospace;text-decoration:none;">' +
+          label +
+          "</a>";
+        document.getElementById("badge-code").textContent = htmlSnippet;
       }
 
-      function updateEntitlementBanner() {
-        const statusEl = document.getElementById('entitlement-status-text');
-        const noteEl = document.getElementById('entitlement-note-text');
-        const previewBtn = document.getElementById('preview-unlock-btn');
+      function updateStatusStrip() {
+        var label = document.getElementById("entitlement-label");
+        var detail = document.getElementById("entitlement-detail");
+        var previewBtn = document.getElementById("preview-toggle-btn");
 
-        if (previewBtn) {
-          previewBtn.textContent = isPreviewUnlockOnly ? '🔓 Preview-Only Active' : '🔒 Preview-Only Unlock';
-        }
+        previewBtn.textContent = isPreviewUnlocked ? "Preview Unlock: On" : "Preview Unlock: Off";
 
-        if (isPaidPromptsUnlocked) {
-          statusEl.textContent = 'Entitlement: Verified Paid (' + (verifiedEntitlementDomain || (currentReport && currentReport.domain) || '') + ')';
-          statusEl.className = 'font-semibold text-emerald-400';
-          noteEl.textContent = 'HMAC X-Entitlement-Proof attached to live Worker scans.';
-        } else if (isPreviewUnlockOnly) {
-          statusEl.textContent = 'Entitlement: Local UI Preview Mode';
-          statusEl.className = 'font-semibold text-amber-300';
-          noteEl.textContent = 'Preview-only toggle active; live Worker prompts stay server-gated until Stripe webhook verification.';
+        if (isPaidUnlocked) {
+          label.textContent = "Access: Verified Paid (" + (entitlementDomain || (activeReport && activeReport.domain) || "") + ")";
+          detail.textContent = "Signed entitlement proof attached to live Worker scans.";
+        } else if (isPreviewUnlocked) {
+          label.textContent = "Access: Local UI Preview";
+          detail.textContent = "Showing sample prompt layouts locally; live Worker prompts stay locked until Stripe webhook confirmation.";
         } else {
-          statusEl.textContent = 'Entitlement: Unverified (free preview)';
-          statusEl.className = 'font-semibold text-slate-100';
-          noteEl.textContent = 'URL query params are ignored as payment proof; unlocks verify against your Worker KV.';
+          label.textContent = "Access: Free Scan";
+          detail.textContent = "Paid prompts unlock after Stripe webhook verification on your Worker.";
+        }
+
+        var workerUrl = getWorkerUrl();
+        document.getElementById("worker-mode-label").textContent = workerUrl ? "Live Worker" : "Offline Demo";
+        var urlInput = document.getElementById("worker-url-input");
+        if (urlInput && !urlInput.value && workerUrl) {
+          urlInput.value = workerUrl;
         }
       }
 
-      function updateWorkerPill() {
-        const url = getConfiguredWorkerUrl();
-        const pill = document.getElementById('worker-status-pill');
-        const input = document.getElementById('worker-url-input');
-        if (input && !input.value && url) input.value = url;
-        if (pill) {
-          if (url) {
-            pill.textContent = 'Live Worker';
-            pill.className = 'font-semibold text-emerald-700';
-          } else {
-            pill.textContent = 'Demo Mode';
-            pill.className = 'font-semibold text-slate-600';
-          }
-        }
-      }
-
-      function renderReport(report) {
-        currentReport = report;
-        setGauge('sec', report.scores.security);
-        setGauge('b2ai', report.scores.b2ai);
-
-        document.getElementById('tel-domain').textContent = report.domain;
-        document.getElementById('tel-host').textContent = report.telemetry.host || '—';
-        document.getElementById('tel-framework').textContent = report.telemetry.framework || '—';
-        document.getElementById('tel-mail').textContent = (report.telemetry.mailProvider || '—') + ' (' + (report.telemetry.spfLookups || 0) + '/10 SPF)';
-
-        const badge = document.getElementById('scan-source-badge');
-        if (report.isOfflineDemo) {
-          badge.textContent = 'Offline Demo';
-          badge.className = 'text-[11px] font-semibold px-2 py-0.5 rounded bg-amber-100 text-amber-800';
-        } else {
-          badge.textContent = 'Live Edge Scan';
-          badge.className = 'text-[11px] font-semibold px-2 py-0.5 rounded bg-emerald-100 text-emerald-800';
-        }
-
-        document.getElementById('scan-meta-line').textContent =
-          (report.isOfflineDemo ? 'Demo profile (' + report.domain + ')' : 'Live Worker scan') + ' • ' + new Date(report.scannedAt).toLocaleTimeString();
-
-        renderChecks(report);
+      function renderAll(report) {
+        activeReport = report;
+        renderScoresAndStack(report);
+        renderLedger(report);
         renderPrompts(report);
         renderBadge(report);
-        updateEntitlementBanner();
+        updateStatusStrip();
       }
 
-      function loadStoredProofForDomain(domain) {
+      function getStoredProof(domain) {
         try {
-          const raw = safeGetItem(ENTITLEMENT_PROOF_STORAGE_KEY);
-          if (!raw) return '';
-          const parsed = JSON.parse(raw);
+          var raw = storageGet(PROOF_STORAGE_KEY);
+          if (!raw) return "";
+          var parsed = JSON.parse(raw);
           if (normalizeDomain(parsed.domain) === domain && parsed.proof) {
-            verifiedEntitlementProof = parsed.proof;
-            verifiedEntitlementDomain = domain;
+            entitlementProof = parsed.proof;
+            entitlementDomain = domain;
             return parsed.proof;
           }
-        } catch (e) {}
-        return '';
+        } catch (err) {}
+        return "";
       }
 
-      async function verifyEntitlementWithWorker(domainToCheck, scanIdToCheck) {
-        const workerUrl = getConfiguredWorkerUrl();
-        const cleanDomain = normalizeDomain(domainToCheck || (currentReport && currentReport.domain) || '');
-        if (!workerUrl || !cleanDomain) {
-          isPaidPromptsUnlocked = false;
-          updateEntitlementBanner();
+      async function checkEntitlement(domainInput, scanIdInput) {
+        var workerUrl = getWorkerUrl();
+        var domain = normalizeDomain(domainInput || (activeReport && activeReport.domain));
+        if (!workerUrl || !domain) {
+          isPaidUnlocked = false;
+          updateStatusStrip();
           return false;
         }
 
         try {
-          const u = new URL(workerUrl + '/api/entitlement');
-          u.searchParams.set('domain', cleanDomain);
-          if (scanIdToCheck) u.searchParams.set('scan_id', scanIdToCheck);
+          var endpoint = new URL(workerUrl + "/api/entitlement");
+          endpoint.searchParams.set("domain", domain);
+          if (scanIdInput) endpoint.searchParams.set("scan_id", scanIdInput);
 
-          const res = await fetch(u.toString());
-          const data = await res.json().catch(function () { return {}; });
+          var res = await fetch(endpoint.toString());
+          var data = await res.json().catch(function () { return {}; });
 
           if (res.ok && data.unlocked && data.proof) {
-            isPaidPromptsUnlocked = true;
-            verifiedEntitlementProof = data.proof;
-            verifiedEntitlementDomain = cleanDomain;
-            safeSetItem(
-              ENTITLEMENT_PROOF_STORAGE_KEY,
-              JSON.stringify({ domain: cleanDomain, proof: data.proof, savedAt: Date.now() })
+            isPaidUnlocked = true;
+            entitlementProof = data.proof;
+            entitlementDomain = domain;
+            storageSet(
+              PROOF_STORAGE_KEY,
+              JSON.stringify({ domain: domain, proof: data.proof, savedAt: Date.now() })
             );
-            showAlert('Verified paid Prompt Pack entitlement for ' + cleanDomain + '. Re-fetching unlocked prompts...', 'success');
-            await runScan(cleanDomain, false, true);
+            setBanner("Purchase verified for " + domain + ". Loaded full prompt pack.", "success");
+            await executeScan(domain, false, true);
             return true;
-          } else {
-            isPaidPromptsUnlocked = false;
-            updateEntitlementBanner();
-            return false;
           }
-        } catch (e) {
-          updateEntitlementBanner();
-          return false;
-        }
+        } catch (err) {}
+
+        isPaidUnlocked = false;
+        updateStatusStrip();
+        return false;
       }
 
-      async function startCheckoutFlow() {
-        const domain = normalizeDomain(document.getElementById('domain-input').value || (currentReport && currentReport.domain));
-        const workerUrl = getConfiguredWorkerUrl();
+      async function beginCheckout() {
+        var domain = normalizeDomain(document.getElementById("domain-input").value || (activeReport && activeReport.domain));
+        var workerUrl = getWorkerUrl();
 
         if (!workerUrl) {
-          showAlert(
-            'No Cloudflare Worker URL configured yet. Click "⚙️ Worker Endpoint" in the header to connect your *.workers.dev backend, or click "Preview-Only Unlock" to test the UI on GitHub Pages.',
-            'info'
+          setBanner(
+            "Connect your Cloudflare Worker URL under 'Scanner: Offline Demo' in the top bar before starting Stripe checkout, or click 'Preview Unlock' to inspect the prompt layout locally.",
+            "info"
           );
-          document.getElementById('worker-config-panel').classList.remove('hidden');
+          document.getElementById("worker-drawer").classList.add("open");
           return;
         }
 
         try {
-          const res = await fetch(workerUrl + '/api/checkout-ref', {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ domain: domain, tier: 'prompt_pack' })
+          var res = await fetch(workerUrl + "/api/checkout-ref", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ domain: domain, tier: "prompt_pack" })
           });
-          const data = await res.json().catch(function () { return {}; });
+          var data = await res.json().catch(function () { return {}; });
           if (!res.ok || !data.checkoutUrl) {
-            showAlert(data.error || 'Checkout link not configured on Worker yet.', 'error');
+            setBanner(data.error || "Stripe Payment Link is not configured on the Worker yet.", "error");
             return;
           }
-          safeSetItem(
-            PENDING_SCAN_STORAGE_KEY,
+          storageSet(
+            PENDING_STORAGE_KEY,
             JSON.stringify({ domain: domain, scanId: data.scanId, createdAt: Date.now() })
           );
           window.location.href = data.checkoutUrl;
-        } catch (e) {
-          showAlert('Could not reach Worker /api/checkout-ref endpoint.', 'error');
+        } catch (err) {
+          setBanner("Could not reach Worker checkout endpoint.", "error");
         }
       }
 
-      async function runScan(domainInput, forceRefresh, silentDemoNotice) {
-        const domain = normalizeDomain(domainInput);
+      async function executeScan(rawDomain, forceRefresh, quietDemoNotice) {
+        var domain = normalizeDomain(rawDomain);
         if (!domain) {
-          showAlert('Please enter a domain like example.com first.', 'info');
+          setBanner("Enter a domain name such as yourdomain.com.", "info");
           return;
         }
 
-        document.getElementById('domain-input').value = domain;
+        document.getElementById("domain-input").value = domain;
         try {
-          const nextUrl = new URL(window.location.href);
-          nextUrl.searchParams.set('domain', domain);
-          window.history.replaceState({}, '', nextUrl.toString());
-        } catch (e) {}
+          var nextUrl = new URL(window.location.href);
+          nextUrl.searchParams.set("domain", domain);
+          window.history.replaceState({}, "", nextUrl.toString());
+        } catch (err) {}
 
-        const workerUrl = getConfiguredWorkerUrl();
-        const btn = document.getElementById('scan-submit-btn');
-        btn.disabled = true;
-        btn.textContent = 'Scanning...';
+        var runBtn = document.getElementById("run-audit-btn");
+        runBtn.disabled = true;
+        runBtn.textContent = "Scanning...";
 
+        var workerUrl = getWorkerUrl();
         if (!workerUrl) {
-          isPaidPromptsUnlocked = false;
-          const demoReport = buildOfflineSampleReport(domain);
-          renderReport(demoReport);
-          if (!silentDemoNotice) {
-            showAlert(
-              'Scanned "' + domain + '" in Offline Demo Mode (GitHub Pages cannot run live DNS/HTTP checks by itself). Connect your Cloudflare Worker URL in ⚙️ Worker Endpoint for real live domain scans.',
-              'info'
+          isPaidUnlocked = false;
+          renderAll(buildDemoReport(domain));
+          if (!quietDemoNotice) {
+            setBanner(
+              "Showing offline demo audit for " + domain + ". GitHub Pages only serves static HTML; add your Cloudflare Worker URL in the top bar when you are ready for live DNS and header checks.",
+              "info"
             );
           }
-          btn.disabled = false;
-          btn.textContent = 'Run Audit';
+          runBtn.disabled = false;
+          runBtn.textContent = "Run Audit";
           return;
         }
 
-        showAlert('', 'info');
+        setBanner("", "info");
         try {
-          const u = new URL(workerUrl);
-          u.searchParams.set('domain', domain);
-          if (forceRefresh) u.searchParams.set('refresh', '1');
+          var target = new URL(workerUrl);
+          target.searchParams.set("domain", domain);
+          if (forceRefresh) target.searchParams.set("refresh", "1");
 
-          const headers = {};
-          const proof =
-            verifiedEntitlementDomain === domain && verifiedEntitlementProof
-              ? verifiedEntitlementProof
-              : loadStoredProofForDomain(domain);
-          if (proof) headers['X-Entitlement-Proof'] = proof;
+          var headers = {};
+          var proof =
+            entitlementDomain === domain && entitlementProof
+              ? entitlementProof
+              : getStoredProof(domain);
+          if (proof) headers["X-Entitlement-Proof"] = proof;
 
-          const res = await fetch(u.toString(), { headers: headers });
-          const data = await res.json().catch(function () { return {}; });
-
+          var res = await fetch(target.toString(), { headers: headers });
+          var data = await res.json().catch(function () { return {}; });
           if (!res.ok || data.error) {
-            throw new Error(data.error || ('Worker returned HTTP ' + res.status));
+            throw new Error(data.error || ("HTTP " + res.status));
           }
 
-          isPaidPromptsUnlocked = Boolean(data.entitlement && data.entitlement.unlocked);
+          isPaidUnlocked = Boolean(data.entitlement && data.entitlement.unlocked);
           data.isOfflineDemo = false;
-          renderReport(data);
+          renderAll(data);
         } catch (err) {
-          showAlert('Live Worker scan failed (' + err.message + '). Showing offline demo profile instead.', 'error');
-          const fallback = buildOfflineSampleReport(domain);
-          renderReport(fallback);
+          setBanner("Live Worker request failed (" + err.message + "). Showing offline demo report instead.", "error");
+          renderAll(buildDemoReport(domain));
         } finally {
-          btn.disabled = false;
-          btn.textContent = 'Run Audit';
+          runBtn.disabled = false;
+          runBtn.textContent = "Run Audit";
         }
       }
 
-      // Wire UI Events (no <form> submit reload possible)
-      document.getElementById('scan-submit-btn').addEventListener('click', function () {
-        runScan(document.getElementById('domain-input').value, false, false);
+      // Event Listeners
+      document.getElementById("run-audit-btn").addEventListener("click", function () {
+        executeScan(document.getElementById("domain-input").value, false, false);
       });
 
-      document.getElementById('domain-input').addEventListener('keydown', function (e) {
-        if (e.key === 'Enter') {
+      document.getElementById("domain-input").addEventListener("keydown", function (e) {
+        if (e.key === "Enter") {
           e.preventDefault();
-          runScan(document.getElementById('domain-input').value, false, false);
+          executeScan(document.getElementById("domain-input").value, false, false);
         }
       });
 
-      document.getElementById('rescan-verify-btn').addEventListener('click', function () {
-        runScan(document.getElementById('domain-input').value, true, false);
+      document.getElementById("rescan-btn").addEventListener("click", function () {
+        executeScan(document.getElementById("domain-input").value, true, false);
       });
 
-      document.querySelectorAll('.sample-domain-btn').forEach(function (btn) {
-        btn.addEventListener('click', function () {
-          const d = btn.getAttribute('data-sample');
-          document.getElementById('domain-input').value = d;
-          runScan(d, false, true);
+      document.querySelectorAll(".preset-btn").forEach(function (btn) {
+        btn.addEventListener("click", function () {
+          var d = btn.getAttribute("data-domain");
+          document.getElementById("domain-input").value = d;
+          executeScan(d, false, true);
         });
       });
 
-      document.querySelectorAll('.filter-btn').forEach(function (btn) {
-        btn.addEventListener('click', function () {
-          activeFindingFilter = btn.getAttribute('data-filter') || 'all';
-          document.querySelectorAll('.filter-btn').forEach(function (b) {
-            b.className =
-              b === btn
-                ? 'filter-btn px-3 py-1.5 rounded-lg bg-slate-900 text-white'
-                : 'filter-btn px-3 py-1.5 rounded-lg bg-slate-100 text-slate-700 hover:bg-slate-200';
+      document.querySelectorAll(".filter-tab").forEach(function (tab) {
+        tab.addEventListener("click", function () {
+          currentFilter = tab.getAttribute("data-filter") || "all";
+          document.querySelectorAll(".filter-tab").forEach(function (t) {
+            t.className = t === tab ? "filter-tab active" : "filter-tab";
           });
-          if (currentReport) renderChecks(currentReport);
+          if (activeReport) renderLedger(activeReport);
         });
       });
 
-      document.getElementById('apply-dkim-btn').addEventListener('click', function () {
-        customDkimSelectorName = document.getElementById('dkim-selector-input').value.trim();
-        if (currentReport) renderChecks(currentReport);
+      document.getElementById("dkim-save-btn").addEventListener("click", function () {
+        customDkimSelector = document.getElementById("dkim-input").value.trim();
+        if (activeReport) renderLedger(activeReport);
       });
 
-      document.getElementById('preview-unlock-btn').addEventListener('click', function () {
-        isPreviewUnlockOnly = !isPreviewUnlockOnly;
-        if (currentReport) renderPrompts(currentReport);
-        updateEntitlementBanner();
+      document.getElementById("preview-toggle-btn").addEventListener("click", function () {
+        isPreviewUnlocked = !isPreviewUnlocked;
+        if (activeReport) renderPrompts(activeReport);
+        updateStatusStrip();
       });
 
-      document.getElementById('buy-pack-btn').addEventListener('click', startCheckoutFlow);
+      document.getElementById("buy-pack-btn").addEventListener("click", beginCheckout);
 
-      document.getElementById('reverify-entitlement-btn').addEventListener('click', async function () {
-        let pending = null;
+      document.getElementById("verify-purchase-btn").addEventListener("click", async function () {
+        var pending = null;
         try {
-          const raw = safeGetItem(PENDING_SCAN_STORAGE_KEY);
+          var raw = storageGet(PENDING_STORAGE_KEY);
           pending = raw ? JSON.parse(raw) : null;
-        } catch (e) {}
-        const ok = await verifyEntitlementWithWorker(
-          document.getElementById('domain-input').value,
-          (pending && pending.scanId) || ''
+        } catch (err) {}
+        var verified = await checkEntitlement(
+          document.getElementById("domain-input").value,
+          (pending && pending.scanId) || ""
         );
-        if (!ok) {
-          showAlert('No verified paid entitlement found for this domain yet (or Worker URL not set).', 'info');
+        if (!verified) {
+          setBanner("No confirmed purchase found for this domain yet (or Worker URL not connected).", "info");
         }
       });
 
-      document.getElementById('worker-config-toggle').addEventListener('click', function () {
-        document.getElementById('worker-config-panel').classList.toggle('hidden');
+      document.getElementById("worker-toggle-btn").addEventListener("click", function () {
+        document.getElementById("worker-drawer").classList.toggle("open");
       });
 
-      document.getElementById('save-worker-btn').addEventListener('click', function () {
-        const val = document.getElementById('worker-url-input').value.trim().replace(/\/+$/, '');
+      document.getElementById("save-worker-btn").addEventListener("click", function () {
+        var val = document.getElementById("worker-url-input").value.trim().replace(/\/+$/, "");
         if (val) {
-          safeSetItem(WORKER_URL_STORAGE_KEY, val);
-          showAlert('Saved Worker endpoint: ' + val, 'success');
+          storageSet(WORKER_STORAGE_KEY, val);
+          setBanner("Connected Cloudflare Worker: " + val, "success");
         }
-        updateWorkerPill();
-        document.getElementById('worker-config-panel').classList.add('hidden');
-        runScan(document.getElementById('domain-input').value, true, true);
+        document.getElementById("worker-drawer").classList.remove("open");
+        updateStatusStrip();
+        executeScan(document.getElementById("domain-input").value, true, true);
       });
 
-      document.getElementById('clear-worker-btn').addEventListener('click', function () {
-        safeRemoveItem(WORKER_URL_STORAGE_KEY);
-        document.getElementById('worker-url-input').value = '';
-        isPaidPromptsUnlocked = false;
-        updateWorkerPill();
-        showAlert('Switched to offline GitHub Pages demo mode.', 'info');
-        runScan(document.getElementById('domain-input').value, false, true);
+      document.getElementById("clear-worker-btn").addEventListener("click", function () {
+        storageRemove(WORKER_STORAGE_KEY);
+        document.getElementById("worker-url-input").value = "";
+        isPaidUnlocked = false;
+        updateStatusStrip();
+        setBanner("Switched to offline demo mode.", "info");
+        executeScan(document.getElementById("domain-input").value, false, true);
       });
 
-      document.getElementById('copy-free-prompt-btn').addEventListener('click', function (e) {
-        const code = document.getElementById('free-prompt-code').textContent || '';
-        if (navigator.clipboard) navigator.clipboard.writeText(code);
-        const btn = e.currentTarget;
-        const old = btn.textContent;
-        btn.textContent = 'Copied!';
-        setTimeout(function () { btn.textContent = old; }, 1400);
+      document.getElementById("copy-free-btn").addEventListener("click", function (e) {
+        var text = document.getElementById("free-prompt-body").textContent || "";
+        copyTextWithFeedback(e.currentTarget, text);
       });
 
-      document.getElementById('copy-badge-btn').addEventListener('click', function (e) {
-        const code = document.getElementById('badge-snippet-code').textContent || '';
-        if (navigator.clipboard) navigator.clipboard.writeText(code);
-        const btn = e.currentTarget;
-        const old = btn.textContent;
-        btn.textContent = 'Copied!';
-        setTimeout(function () { btn.textContent = old; }, 1400);
+      document.getElementById("copy-badge-btn").addEventListener("click", function (e) {
+        var text = document.getElementById("badge-code").textContent || "";
+        copyTextWithFeedback(e.currentTarget, text);
       });
 
-      // Boot
-      updateWorkerPill();
-      const params = new URLSearchParams(window.location.search);
-      const initialDomain = normalizeDomain(params.get('domain')) || 'acme-studio.io';
-      let pending = null;
+      // Initial Boot
+      updateStatusStrip();
+      var params = new URLSearchParams(window.location.search);
+      var bootDomain = normalizeDomain(params.get("domain")) || "acme-studio.io";
+      var pending = null;
       try {
-        const raw = safeGetItem(PENDING_SCAN_STORAGE_KEY);
+        var raw = storageGet(PENDING_STORAGE_KEY);
         pending = raw ? JSON.parse(raw) : null;
-      } catch (e) {}
+      } catch (err) {}
 
-      runScan(initialDomain, false, true).then(function () {
-        if (getConfiguredWorkerUrl() && ((pending && pending.scanId) || params.get('scan_id'))) {
-          verifyEntitlementWithWorker(initialDomain, params.get('scan_id') || (pending && pending.scanId) || '');
+      executeScan(bootDomain, false, true).then(function () {
+        if (getWorkerUrl() && ((pending && pending.scanId) || params.get("scan_id"))) {
+          checkEntitlement(bootDomain, params.get("scan_id") || (pending && pending.scanId) || "");
         }
       });
     })();
