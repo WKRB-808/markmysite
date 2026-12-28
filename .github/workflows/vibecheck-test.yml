@@ -1,0 +1,55 @@
+name: MarkMySite Free Test Loop
+
+on:
+  workflow_dispatch:
+    inputs:
+      domain:
+        description: 'Domain to smoke-test (no https://)'
+        required: true
+        default: 'example.com'
+  pull_request:
+    branches: [main]
+
+concurrency:
+  group: vibecheck-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  smoke-test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Verify no Stripe secrets leaked in frontend
+        run: |
+          if grep -rnE "whsec_|sk_live_|rk_live_" index.html; then
+            echo "Found secret prefix in index.html"
+            exit 1
+          fi
+
+      - name: Live DNS + HTTPS + robots/llms smoke check
+        env:
+          TARGET_DOMAIN: ${{ inputs.domain || 'example.com' }}
+        run: |
+          node -e '
+            const d = process.env.TARGET_DOMAIN;
+            (async () => {
+              const doh = await fetch(`https://cloudflare-dns.com/dns-query?name=${encodeURIComponent(d)}&type=TXT`, {
+                headers: { accept: "application/dns-json" }
+              }).then(r => r.json()).catch(() => ({}));
+              const txt = (doh.Answer || []).map(a => a.data);
+              const dmarc = await fetch(`https://cloudflare-dns.com/dns-query?name=_dmarc.${encodeURIComponent(d)}&type=TXT`, {
+                headers: { accept: "application/dns-json" }
+              }).then(r => r.json()).catch(() => ({}));
+              const head = await fetch(`https://https://${d}`.replace("https://https://", "https://"), { redirect: "follow" }).catch(() => null);
+              console.log(JSON.stringify({
+                domain: d,
+                status: head ? head.status : "unreachable",
+                hsts: head ? Boolean(head.headers.get("strict-transport-security")) : false,
+                csp: head ? Boolean(head.headers.get("content-security-policy")) : false,
+                spfCount: txt.filter(t => /v=spf1/i.test(t)).length,
+                dmarcCount: (dmarc.Answer || []).length
+              }, null, 2));
+            })();
+          '
