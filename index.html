@@ -1,0 +1,307 @@
+<!-- ... existing code ... -->
+          <button
+            type="button"
+            id="toggle-unlock-preview-btn"
+            onclick="togglePaidPromptsPreview()"
+            class="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl bg-white/15 hover:bg-white/25 border border-white/25 text-white font-mono text-xs font-semibold transition-all self-start sm:self-auto"
+          >
+            <span id="unlock-toggle-icon">🔒</span>
+            <span id="unlock-toggle-label">Preview-Only Unlock</span>
+          </button>
+          <button
+            type="button"
+            id="stripe-checkout-btn"
+            onclick="startStripeCheckout()"
+            class="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-cyanbrand hover:bg-cyanbrand-dark text-navy-ink font-mono text-xs font-bold transition-all shadow-sm self-start sm:self-auto"
+          >
+            <span>Buy Prompt Pack ($29)</span>
+          </button>
+        </div>
+
+        <div id="entitlement-status-bar" class="px-5 sm:px-6 py-2.5 bg-slate-50 border-b border-slate-200 flex flex-wrap items-center justify-between gap-2 text-xs font-mono">
+          <span id="entitlement-status-text" class="text-slate-600">Entitlement: Unverified (free preview)</span>
+          <span id="entitlement-note-text" class="text-slate-400">Query params are never trusted as payment proof.</span>
+        </div>
+
+        <div id="paid-prompts-container" class="p-5 sm:p-6 space-y-4"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Embeddable MarkMySite Verified Badge -->
+<!-- ... existing code ... -->
+    let isDemoModeActive = true;
+    let isPaidPromptsUnlocked = false;
+    let isPreviewUnlockOnly = false;
+    let verifiedEntitlementProof = '';
+    let verifiedEntitlementDomain = '';
+    let activeFindingFilter = 'all';
+    let customDkimSelectorName = '';
+
+    const ENTITLEMENT_PROOF_STORAGE_KEY = 'markmysite_entitlement_proof_v1';
+    const PENDING_SCAN_STORAGE_KEY = 'markmysite_pending_scan_v1';
+
+    function normalizeDomain(input) {
+<!-- ... existing code ... -->
+    function hydratePrompts() {
+      const prompts = liveWorkerReport?.prompts || buildDefaultPrompts(currentProfile);
+      const freeWin = prompts.freeQuickWin || buildDefaultPrompts(currentProfile).freeQuickWin;
+      const paidPack = Array.isArray(prompts.paidPack) && prompts.paidPack.length
+        ? prompts.paidPack
+        : buildDefaultPrompts(currentProfile).paidPack;
+
+      const effectivelyUnlocked = Boolean(isPaidPromptsUnlocked || isPreviewUnlockOnly);
+
+      document.getElementById('free-prompt-title').textContent = freeWin.title || 'Unlocked Free Quick-Win: /llms.txt Generator';
+      document.getElementById('free-prompt-stack-tag').textContent = `${currentProfile.framework} · ${currentProfile.host}`;
+      document.getElementById('free-llms-prompt-code').textContent = freeWin.prompt || '';
+
+      const container = document.getElementById('paid-prompts-container');
+      container.innerHTML = paidPack.map((card, idx) => {
+        const hasServerPrompt = typeof card.prompt === 'string' && card.prompt.length > 0;
+        const canShowText = effectivelyUnlocked && hasServerPrompt;
+        const displayText = canShowText
+          ? card.prompt
+          : (card.prompt || `Server-gated prompt for ${currentProfile.domain}. Complete Stripe checkout and verify via /api/entitlement to unlock.`);
+
+        return `
+        <div class="rounded-xl border border-slate-200 bg-slate-50/70 p-4">
+          <div class="flex items-center justify-between gap-2 mb-2">
+            <h4 class="font-display font-bold text-sm text-navy-ink">${card.title || `Fix Prompt ${idx + 1}`}</h4>
+            <button type="button" onclick="copyTextById('paid-code-${idx}', this)" class="paid-copy-btn ${canShowText ? '' : 'hidden'} px-2.5 py-1 rounded bg-white border border-slate-200 font-mono text-[11px] font-semibold text-navy hover:bg-navy hover:text-white">Copy Prompt</button>
+            <span class="paid-lock-pill ${canShowText ? 'hidden' : 'inline-flex'} items-center gap-1 font-mono text-[11px] text-slate-500 bg-white px-2.5 py-0.5 rounded-full border border-slate-200">${isPreviewUnlockOnly && !hasServerPrompt ? 'Preview-Only (Connect Worker)' : 'Locked'}</span>
+          </div>
+          <pre id="paid-code-${idx}" class="paid-prompt-pre ${canShowText ? 'prompt-unlocked' : 'prompt-locked-blur'} font-mono text-xs text-slate-700 bg-white p-3.5 rounded-lg border border-slate-200 overflow-x-auto whitespace-pre-wrap leading-relaxed">${displayText}</pre>
+        </div>
+      `;
+      }).join('');
+    }
+
+    function updateEntitlementStatusUI() {
+      const statusEl = document.getElementById('entitlement-status-text');
+      const noteEl = document.getElementById('entitlement-note-text');
+      if (!statusEl || !noteEl) return;
+
+      if (isPaidPromptsUnlocked && verifiedEntitlementProof) {
+        statusEl.textContent = `Entitlement: Verified Paid (${verifiedEntitlementDomain || currentProfile.domain})`;
+        statusEl.className = 'text-emerald-700 font-semibold';
+        noteEl.textContent = 'X-Entitlement-Proof attached to live Worker scans.';
+      } else if (isPreviewUnlockOnly) {
+        statusEl.textContent = 'Entitlement: Offline Preview Only (Not Paid)';
+        statusEl.className = 'text-amber-700 font-semibold';
+        noteEl.textContent = 'Local UI preview only; no payment log or server unlock.';
+      } else {
+        statusEl.textContent = 'Entitlement: Unverified (free preview)';
+        statusEl.className = 'text-slate-600';
+        noteEl.textContent = 'Query params are never trusted as payment proof.';
+      }
+    }
+
+    function loadSavedEntitlementProof() {
+      try {
+        const raw = localStorage.getItem(ENTITLEMENT_PROOF_STORAGE_KEY);
+        if (!raw) return;
+        const parsed = JSON.parse(raw);
+        if (parsed?.proof && parsed?.domain) {
+          verifiedEntitlementProof = parsed.proof;
+          verifiedEntitlementDomain = normalizeDomain(parsed.domain);
+        }
+      } catch {}
+    }
+
+    async function verifyEntitlementWithWorker(domainToCheck, scanIdToCheck = '') {
+      const workerUrl = getConfiguredWorkerUrl();
+      const cleanDomain = normalizeDomain(domainToCheck || currentProfile.domain);
+      if (!workerUrl) {
+        isPaidPromptsUnlocked = false;
+        updateEntitlementStatusUI();
+        return false;
+      }
+
+      try {
+        const endpoint = new URL(`${workerUrl}/api/entitlement`);
+        endpoint.searchParams.set('domain', cleanDomain);
+        if (scanIdToCheck) endpoint.searchParams.set('scan_id', scanIdToCheck);
+
+        const res = await fetch(endpoint.toString(), { method: 'GET' });
+        const data = await res.json().catch(() => null);
+        if (res.ok && data?.unlocked && data?.proof) {
+          verifiedEntitlementProof = data.proof;
+          verifiedEntitlementDomain = normalizeDomain(data.domain || cleanDomain);
+          isPaidPromptsUnlocked = true;
+          isPreviewUnlockOnly = false;
+          localStorage.setItem(ENTITLEMENT_PROOF_STORAGE_KEY, JSON.stringify({
+            proof: verifiedEntitlementProof,
+            domain: verifiedEntitlementDomain
+          }));
+          updateEntitlementStatusUI();
+          return true;
+        }
+      } catch {}
+
+      if (verifiedEntitlementDomain && verifiedEntitlementDomain !== cleanDomain) {
+        isPaidPromptsUnlocked = false;
+      }
+      updateEntitlementStatusUI();
+      return false;
+    }
+
+    async function startStripeCheckout() {
+      const workerUrl = getConfiguredWorkerUrl();
+      dismissErrorBanner();
+      if (!workerUrl) {
+        showErrorBanner('Enter your Cloudflare Worker URL first so POST /api/checkout-ref can mint a domain-bound scan_id.', 'WORKER REQUIRED');
+        return;
+      }
+
+      const btn = document.getElementById('stripe-checkout-btn');
+      const prevText = btn ? btn.textContent : '';
+      if (btn) btn.textContent = 'Preparing Checkout...';
+
+      try {
+        const res = await fetch(`${workerUrl}/api/checkout-ref`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ domain: currentProfile.domain, tier: 'prompt_pack' })
+        });
+        const data = await res.json().catch(() => null);
+        if (!res.ok || !data?.checkoutUrl) {
+          throw new Error(data?.error || `Checkout ref failed (HTTP ${res.status})`);
+        }
+        sessionStorage.setItem(PENDING_SCAN_STORAGE_KEY, JSON.stringify({
+          domain: currentProfile.domain,
+          scanId: data.scanId || ''
+        }));
+        window.location.href = data.checkoutUrl;
+      } catch (err) {
+        showErrorBanner(err?.message || 'Unable to start Stripe checkout.', 'CHECKOUT ERROR');
+        if (btn) btn.textContent = prevText;
+      }
+    }
+
+    function updateDashboard() {
+<!-- ... existing code ... -->
+      renderFindings();
+      hydratePrompts();
+      updateEntitlementStatusUI();
+    }
+
+    async function runScan(rawDomain, forceRefresh = false) {
+      const panel = document.getElementById('scan-progress-panel');
+      const bar = document.getElementById('scan-progress-bar');
+      const label = document.getElementById('scan-lane-label');
+      const pct = document.getElementById('scan-percent-label');
+
+      dismissErrorBanner();
+      currentProfile = resolveProfile(rawDomain);
+      customDkimSelectorName = '';
+
+      const workerUrl = getConfiguredWorkerUrl();
+      panel.classList.remove('hidden');
+      bar.style.width = '35%';
+      pct.textContent = '35%';
+      label.textContent = workerUrl
+        ? `Scanning ${currentProfile.domain} via Worker${forceRefresh ? ' (refresh=1)' : ''}...`
+        : `Running Demo Fallback for ${currentProfile.domain}...`;
+
+      if (workerUrl) {
+        try {
+          const endpoint = `${workerUrl}/?domain=${encodeURIComponent(currentProfile.domain)}${forceRefresh ? '&refresh=1' : ''}`;
+          bar.style.width = '75%';
+          pct.textContent = '75%';
+
+          const headers = {};
+          if (verifiedEntitlementProof && (!verifiedEntitlementDomain || verifiedEntitlementDomain === currentProfile.domain)) {
+            headers['X-Entitlement-Proof'] = verifiedEntitlementProof;
+          }
+
+          const res = await fetch(endpoint, { method: 'GET', headers });
+          const data = await res.json().catch(() => null);
+          if (!res.ok || !data || !data.scores) {
+            throw new Error(data?.error || `Worker returned HTTP ${res.status}`);
+          }
+          liveWorkerReport = data;
+          isDemoModeActive = false;
+          isPaidPromptsUnlocked = Boolean(data?.entitlement?.unlocked);
+          if (!isPaidPromptsUnlocked && verifiedEntitlementDomain === currentProfile.domain) {
+            verifiedEntitlementProof = '';
+            localStorage.removeItem(ENTITLEMENT_PROOF_STORAGE_KEY);
+          }
+          bar.style.width = '100%';
+          pct.textContent = '100%';
+          updateDashboard();
+          setTimeout(() => panel.classList.add('hidden'), 250);
+          return;
+        } catch (err) {
+          const msg = err?.message || 'Unable to reach Cloudflare Worker.';
+          if (!isDemoFallbackEnabled()) {
+            panel.classList.add('hidden');
+            showErrorBanner(msg, 'LIVE WORKER ERROR');
+            return;
+          }
+          showErrorBanner(`${msg} — Using Demo Fallback.`, 'FALLBACK ACTIVE');
+        }
+      }
+
+      liveWorkerReport = null;
+      isDemoModeActive = true;
+      bar.style.width = '100%';
+      pct.textContent = '100%';
+      updateDashboard();
+      setTimeout(() => panel.classList.add('hidden'), 250);
+    }
+
+    function handleScanSubmit(e) {
+      e.preventDefault();
+      saveWorkerConfig();
+      runScan(document.getElementById('domain-input').value, false);
+    }
+
+    function triggerPresetScan(domain) {
+      document.getElementById('domain-input').value = domain;
+      runScan(domain, false);
+    }
+
+    function triggerVerifyRescan() {
+      runScan(currentProfile.domain, true);
+    }
+
+    function togglePaidPromptsPreview() {
+      isPreviewUnlockOnly = !isPreviewUnlockOnly;
+      document.getElementById('unlock-toggle-icon').textContent = isPreviewUnlockOnly ? '👁️' : '🔒';
+      document.getElementById('unlock-toggle-label').textContent = isPreviewUnlockOnly
+        ? 'Preview-Only ON (Click to Lock)'
+        : 'Preview-Only Unlock';
+      hydratePrompts();
+      updateEntitlementStatusUI();
+    }
+
+    function copyTextById(elementId, btnEl) {
+<!-- ... existing code ... -->
+    window.addEventListener('DOMContentLoaded', async () => {
+      loadWorkerConfig();
+      loadSavedEntitlementProof();
+
+      // Never treat URL query params as proof of payment; only read scan_id if present to ask Worker
+      const params = new URLSearchParams(window.location.search);
+      const returnedScanId = (params.get('scan_id') || '').trim();
+      let savedPending = null;
+      try {
+        savedPending = JSON.parse(sessionStorage.getItem(PENDING_SCAN_STORAGE_KEY) || 'null');
+      } catch {}
+
+      const domainToCheck = normalizeDomain(savedPending?.domain || currentProfile.domain);
+      currentProfile = resolveProfile(domainToCheck);
+      document.getElementById('domain-input').value = currentProfile.domain;
+
+      if (getConfiguredWorkerUrl() && (returnedScanId || savedPending?.scanId || verifiedEntitlementProof)) {
+        await verifyEntitlementWithWorker(currentProfile.domain, returnedScanId || savedPending?.scanId || '');
+        await runScan(currentProfile.domain, false);
+        return;
+      }
+
+      updateDashboard();
+    });
+  </script>
+</body>
+</html>
